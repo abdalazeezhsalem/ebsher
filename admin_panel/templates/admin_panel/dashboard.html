@@ -104,6 +104,9 @@
         <button onclick="switchAdminTab('gallery')" id="tab-btn-gallery" class="admin-tab-btn px-5 py-3 border-b-2 border-transparent text-xs font-bold text-white/60 hover:text-white transition-all cursor-pointer">
             {% if is_rtl %}معرض الأعمال (Work Gallery){% else %}Work Gallery{% endif %}
         </button>
+        <button onclick="switchAdminTab('products')" id="tab-btn-products" class="admin-tab-btn px-5 py-3 border-b-2 border-transparent text-xs font-bold text-white/60 hover:text-white transition-all cursor-pointer">
+            {% if is_rtl %}المنتجات والأسعار (Products & Prices){% else %}Products & Prices{% endif %}
+        </button>
     </div>
 
     <!-- ================= ORDERS TAB CONTENT ================= -->
@@ -492,6 +495,163 @@
             {% endfor %}
         </div>
     </div>
+
+    <!-- ================= PRODUCTS & PRICES TAB CONTENT ================= -->
+    <div id="tab-content-products" class="hidden space-y-6 relative z-10">
+        <!-- Header & Add Product Action -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-brand-card border border-brand-border backdrop-blur-xl">
+            <div>
+                <h3 class="text-sm font-black text-white mb-1">{% if is_rtl %}إدارة المنتجات والتسعير الأساسي{% else %}Products & Base Pricing Management{% endif %}</h3>
+                <p class="text-xs text-white/40">{% if is_rtl %}قم بإضافة المنتجات وتحديث أسعارها وتعديل أوصافها أو التحكم في ظهورها للعملاء.{% else %}Update base prices, manage templates, descriptions and toggle customer availability.{% endif %}</p>
+            </div>
+            <button onclick="openAddProductModal()" class="py-2 px-4 bg-brand-purple hover:bg-brand-purple/80 text-white text-xs font-bold rounded-xl shadow transition-all cursor-pointer flex items-center gap-1.5">
+                <span>➕</span>
+                <span>{% if is_rtl %}إضافة منتج جديد{% else %}Add New Product{% endif %}</span>
+            </button>
+        </div>
+
+        <!-- Add/Edit Product Panel -->
+        <div id="product-form-panel" class="hidden p-6 rounded-2xl bg-brand-card border border-brand-purple/20 backdrop-blur-xl shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b border-brand-border pb-3">
+                <h4 id="form-panel-title" class="text-xs font-bold text-brand-purple uppercase tracking-wider">{% if is_rtl %}إضافة منتج جديد{% else %}Add New Product{% endif %}</h4>
+                <button onclick="closeProductForm()" class="text-white/40 hover:text-white text-xs cursor-pointer">✕ {% if is_rtl %}إلغاء{% else %}Cancel{% endif %}</button>
+            </div>
+            
+            <form method="POST" action="{% url 'save_product' %}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {% csrf_token %}
+                <input type="hidden" id="form-product-id" name="product_id" value="">
+                
+                <div>
+                    <label class="block text-[10px] text-white/40 mb-1.5">{% if is_rtl %}الفئة (Category){% else %}Category{% endif %}</label>
+                    <select id="form-product-category" name="category" required class="w-full px-3 py-2 bg-brand-dark border border-brand-border rounded-xl text-xs text-white focus:outline-none focus:border-brand-purple cursor-pointer [&>option]:bg-brand-dark">
+                        {% for val, label in product_categories %}
+                            <option value="{{ val }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-[10px] text-white/40 mb-1.5">{% if is_rtl %}السعر الأساسي (Base Price){% else %}Base Price (SAR){% endif %}</label>
+                    <input type="number" step="0.01" min="0" id="form-product-price" name="base_price" required placeholder="89.99"
+                           class="w-full px-3 py-2 bg-brand-dark border border-brand-border rounded-xl text-xs text-white focus:outline-none focus:border-brand-purple">
+                </div>
+
+                <div>
+                    <label class="block text-[10px] text-white/40 mb-1.5">{% if is_rtl %}الاسم بالإنجليزي (English Name){% else %}English Name{% endif %}</label>
+                    <input type="text" id="form-product-name" name="name" required placeholder="T-Shirt"
+                           class="w-full px-3 py-2 bg-brand-dark border border-brand-border rounded-xl text-xs text-white focus:outline-none focus:border-brand-purple">
+                </div>
+
+                <div>
+                    <label class="block text-[10px] text-white/40 mb-1.5">{% if is_rtl %}الاسم بالعربي (Arabic Name){% else %}Arabic Name{% endif %}</label>
+                    <input type="text" id="form-product-name-ar" name="name_ar" required placeholder="تيشيرت فاخر"
+                           class="w-full px-3 py-2 bg-brand-dark border border-brand-border rounded-xl text-xs text-white focus:outline-none focus:border-brand-purple">
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block text-[10px] text-white/40 mb-1.5">{% if is_rtl %}الوصف بالإنجليزي (English Description){% else %}English Description{% endif %}</label>
+                    <textarea id="form-product-desc" name="description" rows="2" placeholder="100% premium cotton..."
+                              class="w-full px-3 py-2 bg-brand-dark border border-brand-border rounded-xl text-xs text-white focus:outline-none focus:border-brand-purple"></textarea>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block text-[10px] text-white/40 mb-1.5">{% if is_rtl %}الوصف بالعربي (Arabic Description){% else %}Arabic Description{% endif %}</label>
+                    <textarea id="form-product-desc-ar" name="description_ar" rows="2" placeholder="تيشيرت قطني ناعم ومريح..."
+                              class="w-full px-3 py-2 bg-brand-dark border border-brand-border rounded-xl text-xs text-white focus:outline-none focus:border-brand-purple"></textarea>
+                </div>
+                
+                <div>
+                    <label class="block text-[10px] text-white/40 mb-1.5">{% if is_rtl %}مسار القالب البصري (Image Template Path - اختياري){% else %}Template Image Path (Optional){% endif %}</label>
+                    <input type="text" id="form-product-image" name="image" placeholder="core/products/tshirt.png"
+                           class="w-full px-3 py-2 bg-brand-dark border border-brand-border rounded-xl text-xs text-white font-mono focus:outline-none focus:border-brand-purple">
+                </div>
+
+                <div class="md:col-span-2 flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeProductForm()" class="px-4 py-2 bg-white/5 border border-brand-border hover:bg-white/10 text-white text-xs font-bold rounded-xl transition-all cursor-pointer">
+                        {% if is_rtl %}إلغاء{% else %}Cancel{% endif %}
+                    </button>
+                    <button type="submit" class="px-6 py-2 bg-brand-purple hover:bg-brand-purple/80 text-white text-xs font-bold rounded-xl shadow transition-all cursor-pointer">
+                        {% if is_rtl %}حفظ المنتج{% else %}Save Product{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Products List -->
+        <div class="rounded-2xl border border-brand-border bg-brand-card overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-brand-border text-xs">
+                    <thead>
+                        <tr class="text-white/40 text-right {% if lang == 'en' %}text-left{% endif %}">
+                            <th class="p-4">{% if is_rtl %}المنتج{% else %}Product{% endif %}</th>
+                            <th class="p-4">{% if is_rtl %}الفئة{% else %}Category{% endif %}</th>
+                            <th class="p-4">{% if is_rtl %}السعر الأساسي{% else %}Base Price{% endif %}</th>
+                            <th class="p-4">{% if is_rtl %}الحالة{% else %}Status{% endif %}</th>
+                            <th class="p-4 text-center">{% if is_rtl %}خيارات الإدارة{% else %}Actions{% endif %}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-brand-border/40 text-white/80">
+                        {% for product in products %}
+                            <tr class="hover:bg-white/[0.01] transition-all">
+                                <td class="p-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-lg bg-brand-dark/50 border border-brand-border flex items-center justify-center overflow-hidden flex-shrink-0">
+                                            {% if product.image %}
+                                                <img src="/static/{{ product.image }}" alt="product template" class="w-full h-full object-contain">
+                                            {% else %}
+                                                <div class="text-[8px] text-white/20">No Img</div>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <span class="font-bold text-white block">{% if is_rtl %}{{ product.name_ar }}{% else %}{{ product.name }}{% endif %}</span>
+                                            <span class="text-[9px] text-white/40 font-mono block">{{ product.name }} / {{ product.slug }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="p-4 font-mono font-bold text-brand-purple">
+                                    {{ product.get_category_display }}
+                                </td>
+                                <td class="p-4 font-mono text-white font-bold">
+                                    {{ product.base_price|floatformat:2 }} ر.س
+                                </td>
+                                <td class="p-4">
+                                    <span class="flex items-center gap-1.5">
+                                        <span id="product-dot-{{ product.id }}" class="w-1.5 h-1.5 rounded-full {% if product.is_active %}bg-green-400{% else %}bg-white/20{% endif %}"></span>
+                                        <span id="product-status-text-{{ product.id }}" class="text-[10px] text-white/40">{% if product.is_active %}{% if is_rtl %}نشط{% else %}Active{% endif %}{% else %}{% if is_rtl %}معطل{% else %}Inactive{% endif %}{% endif %}</span>
+                                    </span>
+                                </td>
+                                <td class="p-4 text-center">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <!-- Hidden data storage for Javascript editing -->
+                                        <div id="product-data-{{ product.id }}" class="hidden" 
+                                             data-category="{{ product.category }}"
+                                             data-name="{{ product.name }}"
+                                             data-name-ar="{{ product.name_ar }}"
+                                             data-price="{{ product.base_price }}"
+                                             data-desc="{{ product.description }}"
+                                             data-desc-ar="{{ product.description_ar }}"
+                                             data-image="{{ product.image }}">
+                                        </div>
+
+                                        <button onclick="editProduct('{{ product.id }}')" 
+                                                class="px-2.5 py-1 rounded bg-brand-purple/10 border border-brand-purple/20 hover:bg-brand-purple/20 text-brand-purple text-[10px] font-bold transition-all cursor-pointer">
+                                            ⚙️ {% if is_rtl %}تعديل{% else %}Edit{% endif %}
+                                        </button>
+                                        
+                                        <button onclick="toggleProductActive('{{ product.id }}', this)" 
+                                                data-url="{% url 'toggle_product_active' product.id %}"
+                                                class="px-2.5 py-1 rounded bg-white/5 border border-brand-border hover:bg-white/10 text-white/70 hover:text-white text-[10px] font-bold transition-all cursor-pointer">
+                                            {% if product.is_active %}{% if is_rtl %}تعطيل{% else %}Deactivate{% endif %}{% else %}{% if is_rtl %}تفعيل{% else %}Activate{% endif %}{% endif %}
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -501,11 +661,13 @@
         document.getElementById('tab-content-orders').classList.add('hidden');
         document.getElementById('tab-content-reviews').classList.add('hidden');
         document.getElementById('tab-content-gallery').classList.add('hidden');
+        document.getElementById('tab-content-products').classList.add('hidden');
 
         // Deactivate all buttons
         document.getElementById('tab-btn-orders').classList.remove('active');
         document.getElementById('tab-btn-reviews').classList.remove('active');
         document.getElementById('tab-btn-gallery').classList.remove('active');
+        document.getElementById('tab-btn-products').classList.remove('active');
 
         // Activate selected
         document.getElementById('tab-content-' + tab).classList.remove('hidden');
@@ -520,6 +682,79 @@
         const bp = document.getElementById('blueprint-' + itemId);
         if (bp) {
             bp.classList.toggle('hidden');
+        }
+    }
+
+    // Product form panel actions
+    function openAddProductModal() {
+        document.getElementById('form-product-id').value = '';
+        document.getElementById('form-product-price').value = '';
+        document.getElementById('form-product-name').value = '';
+        document.getElementById('form-product-name-ar').value = '';
+        document.getElementById('form-product-desc').value = '';
+        document.getElementById('form-product-desc-ar').value = '';
+        document.getElementById('form-product-image').value = '';
+        
+        document.getElementById('form-panel-title').textContent = "{% if is_rtl %}إضافة منتج جديد (Add Product){% else %}Add New Product{% endif %}";
+        document.getElementById('product-form-panel').classList.remove('hidden');
+        document.getElementById('product-form-panel').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function closeProductForm() {
+        document.getElementById('product-form-panel').classList.add('hidden');
+    }
+
+    function editProduct(productId) {
+        const dataEl = document.getElementById('product-data-' + productId);
+        if (!dataEl) return;
+        
+        document.getElementById('form-product-id').value = productId;
+        document.getElementById('form-product-category').value = dataEl.getAttribute('data-category');
+        document.getElementById('form-product-price').value = dataEl.getAttribute('data-price');
+        document.getElementById('form-product-name').value = dataEl.getAttribute('data-name');
+        document.getElementById('form-product-name-ar').value = dataEl.getAttribute('data-name-ar');
+        document.getElementById('form-product-desc').value = dataEl.getAttribute('data-desc');
+        document.getElementById('form-product-desc-ar').value = dataEl.getAttribute('data-desc-ar');
+        document.getElementById('form-product-image').value = dataEl.getAttribute('data-image');
+        
+        document.getElementById('form-panel-title').textContent = "{% if is_rtl %}تعديل بيانات المنتج (Edit Product){% else %}Edit Product{% endif %}";
+        document.getElementById('product-form-panel').classList.remove('hidden');
+        document.getElementById('product-form-panel').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function toggleProductActive(productId, btnEl) {
+        const url = btnEl.getAttribute('data-url');
+        btnEl.disabled = true;
+        
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            const result = await response.json();
+            if (response.ok && result.success) {
+                const dot = document.getElementById('product-dot-' + productId);
+                const txt = document.getElementById('product-status-text-' + productId);
+                
+                if (result.is_active) {
+                    dot.className = "w-1.5 h-1.5 rounded-full bg-green-400";
+                    txt.textContent = "{% if is_rtl %}نشط{% else %}Active{% endif %}";
+                    btnEl.textContent = "{% if is_rtl %}تعطيل{% else %}Deactivate{% endif %}";
+                } else {
+                    dot.className = "w-1.5 h-1.5 rounded-full bg-white/20";
+                    txt.textContent = "{% if is_rtl %}معطل{% else %}Inactive{% endif %}";
+                    btnEl.textContent = "{% if is_rtl %}تفعيل{% else %}Activate{% endif %}";
+                }
+            } else {
+                throw new Error(result.error || 'Action failed.');
+            }
+        } catch (err) {
+            alert('Failed to toggle product status: ' + err.message);
+        } finally {
+            btnEl.disabled = false;
         }
     }
 

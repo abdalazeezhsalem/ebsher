@@ -159,3 +159,30 @@ def checkout(request):
 
 def checkout_success(request):
     return render(request, 'core/success.html')
+
+def track_order(request):
+    """
+    Renders the Order Tracking page where customers can search for their order
+    by order number (e.g. ABR-XXXXXX).
+    """
+    order_number = request.GET.get('order_number', '').strip().upper()
+    order = None
+    error_message = None
+    
+    if order_number:
+        try:
+            order = Order.objects.prefetch_related('items').get(order_number=order_number)
+        except Order.DoesNotExist:
+            error_message = 'الطلب غير موجود. يرجى التحقق من الرقم والمحاولة مرة أخرى (Order not found. Please check and try again).'
+            
+    lang = request.session.get('absher_lang', 'ar')
+    is_rtl = lang == 'ar'
+    
+    context = {
+        'order': order,
+        'order_number': order_number,
+        'error_message': error_message,
+        'is_rtl': is_rtl,
+        'lang': lang,
+    }
+    return render(request, 'core/track.html', context)

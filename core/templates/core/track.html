@@ -1,0 +1,252 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}إبشر | تتبع حالة طلبك (Track Your Order){% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-12 relative">
+    <!-- Glowing decorative background -->
+    <div class="absolute top-10 left-1/2 -translate-x-1/2 w-[500px] h-[250px] bg-brand-purple/5 rounded-full blur-[140px] pointer-events-none"></div>
+
+    <!-- Page Header -->
+    <div class="text-center mb-10 relative z-10">
+        <span class="px-2.5 py-1 rounded bg-brand-purple/20 text-brand-purple border border-brand-purple/30 text-[10px] font-bold uppercase tracking-wider">
+            {% if is_rtl %}تتبع الطلبات{% else %}Order Tracking{% endif %}
+        </span>
+        <h1 class="text-3xl font-black text-white mt-2">
+            {% if is_rtl %}تتبع حالة طلبك المخصص{% else %}Track Your Custom Order{% endif %}
+        </h1>
+        <p class="text-xs text-white/40 mt-1 max-w-md mx-auto">
+            {% if is_rtl %}أدخل رقم الطلب الخاص بك لمشاهدة حالة الإنتاج والطباعة والشحن في الوقت الفعلي.{% else %}Enter your order number to view real-time production, print, and shipping status.{% endif %}
+        </p>
+    </div>
+
+    <!-- Search Card -->
+    <div class="p-6 rounded-2xl bg-brand-card border border-brand-border backdrop-blur-xl relative z-10 max-w-xl mx-auto mb-8 shadow-xl">
+        <form method="GET" action="{% url 'track_order' %}" class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-grow">
+                <input type="text" name="order_number" value="{{ order_number }}" placeholder="{% if is_rtl %}مثال: ABR-6KFS82{% else %}Example: ABR-6KFS82{% endif %}" required
+                       class="w-full pl-4 pr-10 py-3 bg-brand-dark/50 border border-brand-border rounded-xl text-sm text-white placeholder-white/30 font-mono tracking-widest focus:outline-none focus:border-brand-purple focus:ring-1 focus:ring-brand-purple transition-all">
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-white/30">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+            </div>
+            <button type="submit" class="py-3 px-6 bg-brand-purple hover:bg-brand-purple/80 text-white text-xs font-bold rounded-xl shadow transition-all cursor-pointer">
+                {% if is_rtl %}ابحث الآن{% else %}Track Order{% endif %}
+            </button>
+        </form>
+        
+        {% if error_message %}
+            <div class="mt-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs text-center">
+                {{ error_message }}
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Tracking Info Section -->
+    {% if order %}
+        <div class="space-y-6 relative z-10">
+            <!-- Stepper timeline card -->
+            <div class="p-6 rounded-2xl bg-brand-card border border-brand-border backdrop-blur-xl shadow-xl">
+                <div class="flex items-center justify-between border-b border-brand-border pb-4 mb-6">
+                    <div>
+                        <span class="text-[9px] text-white/40 block">{% if is_rtl %}رقم الطلب{% else %}Order Number{% endif %}</span>
+                        <strong class="text-brand-amber font-mono font-black text-lg tracking-wider">{{ order.order_number }}</strong>
+                    </div>
+                    <div class="text-left">
+                        <span class="text-[9px] text-white/40 block">{% if is_rtl %}التاريخ والوقت{% else %}Order Date{% endif %}</span>
+                        <span class="text-xs font-mono text-white/80">{{ order.created_at|date:"Y-m-d H:i" }}</span>
+                    </div>
+                </div>
+
+                <!-- Stepper Progress Bar -->
+                <div class="relative py-4">
+                    <!-- Progress bar line -->
+                    <div class="absolute top-[2.5rem] left-[10%] right-[10%] h-1 bg-white/10 rounded pointer-events-none">
+                        <!-- Filled progress bar line depending on state -->
+                        <div class="h-full bg-gradient-to-r from-brand-purple to-brand-amber rounded transition-all duration-700" 
+                             style="width: {% if order.status == 'PENDING' %}0%{% elif order.status == 'PROCESSING' %}33%{% elif order.status == 'SHIPPED' %}66%{% elif order.status == 'DELIVERED' %}100%{% endif %};"></div>
+                    </div>
+
+                    <!-- Steps Grid -->
+                    <div class="grid grid-cols-4 relative z-10 text-center">
+                        <!-- Step 1: Received -->
+                        <div class="space-y-2">
+                            <div class="w-10 h-10 mx-auto rounded-full border-2 flex items-center justify-center font-bold text-xs transition-all duration-300
+                                        {% if order.status == 'PENDING' or order.status == 'PROCESSING' or order.status == 'SHIPPED' or order.status == 'DELIVERED' %}
+                                            bg-brand-purple border-brand-purple text-white shadow-lg shadow-brand-purple/20
+                                        {% else %}
+                                            bg-brand-dark border-brand-border text-white/30
+                                        {% endif %}">
+                                1
+                            </div>
+                            <span class="block text-[11px] font-bold text-white">
+                                {% if is_rtl %}تم استلام الطلب{% else %}Order Placed{% endif %}
+                            </span>
+                            <span class="block text-[9px] text-white/30 font-light">
+                                {% if is_rtl %}في الانتظار{% else %}Pending{% endif %}
+                            </span>
+                        </div>
+
+                        <!-- Step 2: Processing -->
+                        <div class="space-y-2">
+                            <div class="w-10 h-10 mx-auto rounded-full border-2 flex items-center justify-center font-bold text-xs transition-all duration-300
+                                        {% if order.status == 'PROCESSING' or order.status == 'SHIPPED' or order.status == 'DELIVERED' %}
+                                            bg-brand-purple border-brand-purple text-white shadow-lg shadow-brand-purple/20
+                                        {% else %}
+                                            bg-brand-dark border-brand-border text-white/30
+                                        {% endif %}">
+                                2
+                            </div>
+                            <span class="block text-[11px] font-bold {% if order.status == 'PROCESSING' or order.status == 'SHIPPED' or order.status == 'DELIVERED' %}text-white{% else %}text-white/30{% endif %}">
+                                {% if is_rtl %}الطباعة والتجهيز{% else %}Printing & Prep{% endif %}
+                            </span>
+                            <span class="block text-[9px] text-white/30 font-light">
+                                {% if is_rtl %}قيد المعالجة{% else %}Processing{% endif %}
+                            </span>
+                        </div>
+
+                        <!-- Step 3: Shipped -->
+                        <div class="space-y-2">
+                            <div class="w-10 h-10 mx-auto rounded-full border-2 flex items-center justify-center font-bold text-xs transition-all duration-300
+                                        {% if order.status == 'SHIPPED' or order.status == 'DELIVERED' %}
+                                            bg-brand-purple border-brand-purple text-white shadow-lg shadow-brand-purple/20
+                                        {% else %}
+                                            bg-brand-dark border-brand-border text-white/30
+                                        {% endif %}">
+                                3
+                            </div>
+                            <span class="block text-[11px] font-bold {% if order.status == 'SHIPPED' or order.status == 'DELIVERED' %}text-white{% else %}text-white/30{% endif %}">
+                                {% if is_rtl %}تم الشحن{% else %}Shipped{% endif %}
+                            </span>
+                            <span class="block text-[9px] text-white/30 font-light">
+                                {% if is_rtl %}في الطريق{% else %}In Transit{% endif %}
+                            </span>
+                        </div>
+
+                        <!-- Step 4: Delivered -->
+                        <div class="space-y-2">
+                            <div class="w-10 h-10 mx-auto rounded-full border-2 flex items-center justify-center font-bold text-xs transition-all duration-300
+                                        {% if order.status == 'DELIVERED' %}
+                                            bg-brand-amber border-brand-amber text-black shadow-lg shadow-brand-amber/20
+                                        {% else %}
+                                            bg-brand-dark border-brand-border text-white/30
+                                        {% endif %}">
+                                4
+                            </div>
+                            <span class="block text-[11px] font-bold {% if order.status == 'DELIVERED' %}text-white{% else %}text-white/30{% endif %}">
+                                {% if is_rtl %}تم التسليم{% else %}Delivered{% endif %}
+                            </span>
+                            <span class="block text-[9px] text-white/30 font-light">
+                                {% if is_rtl %}تم التوصيل{% else %}Completed{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Details columns Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Shipping and Customer Details -->
+                <div class="p-6 rounded-2xl bg-brand-card border border-brand-border backdrop-blur-xl shadow-xl space-y-4">
+                    <h3 class="text-xs font-bold text-white/80 uppercase tracking-wider flex items-center gap-1.5 border-b border-brand-border pb-3">
+                        <svg class="w-4 h-4 text-brand-purple" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"></path>
+                        </svg>
+                        {% if is_rtl %}معلومات التوصيل{% else %}Delivery Details{% endif %}
+                    </h3>
+                    <div class="space-y-3 text-xs text-white/70">
+                        <div>
+                            <span class="text-white/30 block mb-0.5">{% if is_rtl %}الاسم الكامل:{% else %}Full Name:{% endif %}</span>
+                            <span class="text-white font-semibold">{{ order.customer_name }}</span>
+                        </div>
+                        <div>
+                            <span class="text-white/30 block mb-0.5">{% if is_rtl %}رقم الهاتف:{% else %}Phone:{% endif %}</span>
+                            <span class="text-white font-mono">{{ order.customer_phone }}</span>
+                        </div>
+                        <div>
+                            <span class="text-white/30 block mb-0.5">{% if is_rtl %}العنوان:{% else %}Address:{% endif %}</span>
+                            <p class="text-white bg-white/5 p-2.5 rounded-lg leading-relaxed text-[11px]">{{ order.shipping_address }}</p>
+                        </div>
+                        {% if order.notes %}
+                            <div>
+                                <span class="text-white/30 block mb-0.5">{% if is_rtl %}ملاحظات الطلب:{% else %}Order Notes:{% endif %}</span>
+                                <p class="text-brand-amber/80 bg-brand-amber/5 border border-brand-amber/10 p-2.5 rounded-lg leading-relaxed text-[11px] italic">"{{ order.notes }}"</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Products Summary -->
+                <div class="md:col-span-2 p-6 rounded-2xl bg-brand-card border border-brand-border backdrop-blur-xl shadow-xl space-y-4">
+                    <h3 class="text-xs font-bold text-white/80 uppercase tracking-wider flex items-center gap-1.5 border-b border-brand-border pb-3">
+                        <svg class="w-4 h-4 text-brand-purple" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"></path>
+                        </svg>
+                        {% if is_rtl %}المنتجات والتصاميم المخصصة{% else %}Ordered Products{% endif %}
+                    </h3>
+
+                    <div class="space-y-4">
+                        {% for item in order.items.all %}
+                            <div class="p-3 rounded-xl bg-white/5 border border-brand-border flex items-start gap-4">
+                                <!-- Design Preview -->
+                                <div class="w-20 h-20 rounded-lg bg-brand-dark/50 border border-brand-border flex items-center justify-center overflow-hidden flex-shrink-0">
+                                    {% if item.final_preview_url %}
+                                        <img src="{{ item.final_preview_url }}" alt="mockup" class="w-full h-full object-contain">
+                                    {% else %}
+                                        <div class="text-[9px] text-white/30 text-center uppercase p-1">{% if is_rtl %}لا توجد معاينة{% else %}No Image{% endif %}</div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Spec details -->
+                                <div class="flex-grow space-y-1">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="text-xs font-bold text-white">
+                                            {{ item.product_name }}
+                                            <span class="text-[9px] text-white/40 font-normal">({{ item.get_product_category_display }})</span>
+                                        </h4>
+                                        <span class="text-xs font-bold text-white/70 font-mono">{{ item.quantity }} × {{ item.unit_price|floatformat:2 }} ر.س</span>
+                                    </div>
+                                    <div class="flex items-center gap-3 text-[10px] text-white/50">
+                                        <span class="flex items-center gap-1.5">
+                                            {% if is_rtl %}اللون:{% else %}Color:{% endif %}
+                                            <span class="w-3 h-3 rounded-full border border-white/20" style="background-color: {{ item.selected_color }}"></span>
+                                        </span>
+                                        <span>•</span>
+                                        <span>{% if is_rtl %}المقاس:{% else %}Size:{% endif %} <strong class="text-white/80 font-mono">{{ item.selected_size }}</strong></span>
+                                    </div>
+                                    {% if item.custom_text %}
+                                        <div class="text-[10px] bg-brand-purple/10 border border-brand-purple/20 p-1 rounded text-white flex items-center gap-1 mt-1">
+                                            <span class="text-brand-purple font-bold">{% if is_rtl %}نص مخصص:{% else %}Text:{% endif %}</span>
+                                            <span class="italic">"{{ item.custom_text }}"</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Total Row -->
+                    <div class="p-3.5 rounded-xl bg-gradient-to-r from-brand-purple/10 to-brand-amber/5 border border-brand-border flex items-center justify-between">
+                        <span class="text-xs text-white/50 font-bold">{% if is_rtl %}السعر الإجمالي للطلب (شامل ضريبة القيمة المضافة):{% else %}Total Price (VAT Inc.):{% endif %}</span>
+                        <strong class="text-lg font-black text-brand-amber font-mono">{{ order.total_price|floatformat:2 }} ر.س</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% elif order_number %}
+        <!-- Search state with no results -->
+        <div class="text-center py-16 bg-brand-card border border-brand-border rounded-2xl relative z-10 max-w-xl mx-auto">
+            <svg class="mx-auto h-12 w-12 text-white/20 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <h3 class="text-lg font-bold text-white">{% if is_rtl %}رقم الحجز غير موجود{% else %}Reservation ID Not Found{% endif %}</h3>
+            <p class="text-xs text-white/40 mt-1 max-w-xs mx-auto">
+                {% if is_rtl %}لم نتمكن من العثور على أي طلب يطابق هذا الرقم. يرجى التأكد من كتابة الرقم بشكل صحيح (مثال: ABR-6KFS82).{% else %}We couldn't find an order matching that ID. Please ensure the formatting is correct (e.g. ABR-6KFS82).{% endif %}
+            </p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

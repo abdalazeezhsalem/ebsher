@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse, HttpResponseForbidden
 from django.views.decorators.csrf import csrf_exempt
-from core.models import Order, OrderItem, Review, GalleryItem, OrderStatus, ProductCategory
+from core.models import Product, Order, OrderItem, Review, GalleryItem, OrderStatus, ProductCategory
 
 def admin_dashboard(request):
     """
@@ -61,9 +61,10 @@ def admin_dashboard(request):
     
     total_revenue = sum(order.total_price for order in Order.objects.all())
 
-    # Fetch reviews & gallery items
+    # Fetch reviews, gallery items, and products
     reviews = Review.objects.all().order_by('-created_at')
     gallery_items = list(GalleryItem.objects.all().order_by('-created_at'))
+    products = Product.objects.all().order_by('category', 'id')
     
     # Resolve relative static URLs in Python
     from django.templatetags.static import static
@@ -77,6 +78,7 @@ def admin_dashboard(request):
         'orders': orders,
         'reviews': reviews,
         'gallery_items': gallery_items,
+        'products': products,
         'lang': lang,
         'is_rtl': lang == 'ar',
         'status_choices': OrderStatus.choices,
@@ -194,3 +196,109 @@ def logout_admin(request):
     if 'admin_authenticated' in request.session:
         del request.session['admin_authenticated']
     return redirect('admin_dashboard')
+
+def save_product(request):
+    """
+    POST View: Creates a new product or updates an existing product.
+    """
+    if not request.session.get('admin_authenticated', False):
+        return HttpResponseForbidden("Not authorized")
+        
+    if request.method == 'POST':
+        product_id = request.POST.get('product_id')
+        category = request.POST.get('category')
+        name = request.POST.get('name')
+        name_ar = request.POST.get('name_ar')
+        base_price = request.POST.get('base_price')
+        description = request.POST.get('description', '')
+        description_ar = request.POST.get('description_ar', '')
+        image = request.POST.get('image', '')
+        
+        # Validate/Generate slug
+        from django.utils.text import slugify
+        import random
+        slug = slugify(name)
+        if not slug:
+            slug = f"{category.lower()}-{random.randint(1000, 9999)}"
+            
+        # Defaults for colors, sizes, and templates based on category
+        default_colors = {
+            'TSHIRT': [{"name": "White", "hex": "#FFFFFF"}, {"name": "Black", "hex": "#1a1a1a"}, {"name": "Navy", "hex": "#1e3a5f"}, {"name": "Red", "hex": "#dc2626"}, {"name": "Gray", "hex": "#6b7280"}, {"name": "Green", "hex": "#16a34a"}],
+            'MUG': [{"name": "White", "hex": "#FFFFFF"}, {"name": "Black", "hex": "#1a1a1a"}, {"name": "Blue", "hex": "#2563eb"}, {"name": "Red", "hex": "#dc2626"}, {"name": "Pink", "hex": "#ec4899"}],
+            'MEDAL': [{"name": "Gold", "hex": "#d4a017"}, {"name": "Silver", "hex": "#c0c0c0"}, {"name": "Bronze", "hex": "#cd7f32"}],
+            'BAG': [{"name": "Natural", "hex": "#f5f0e8"}, {"name": "Black", "hex": "#1a1a1a"}, {"name": "Navy", "hex": "#1e3a5f"}, {"name": "Red", "hex": "#dc2626"}, {"name": "Green", "hex": "#16a34a"}]
+        }
+        default_sizes = {
+            'TSHIRT': ["S", "M", "L", "XL", "XXL"],
+            'MUG': ["Standard", "Large"],
+            'MEDAL': ["Small", "Standard", "Large"],
+            'BAG': ["Standard", "Large"]
+        }
+        default_images = {
+            'TSHIRT': "core/products/tshirt.png",
+            'MUG': "core/products/mug.png",
+            'MEDAL': "core/products/medal.png",
+            'BAG': "core/products/bag.png"
+        }
+
+        if product_id:
+            # Update existing
+            product = get_object_or_404(Product, id=product_id)
+            product.category = category
+            product.name = name
+            product.name_ar = name_ar
+            product.base_price = base_price
+            product.description = description
+            product.description_ar = description_ar
+            if image:
+                product.image = image
+            product.save()
+        else:
+            # Create new
+            # Ensure slug uniqueness
+            base_slug = slug
+            counter = 1
+            while Product.objects.filter(slug=slug).exists():
+                slug = f"{base_slug}-{counter}"
+                counter += 1
+                
+            Product.objects.create(
+                category=category,
+                name=name,
+                name_ar=name_ar,
+                slug=slug,
+                base_price=base_price,
+                colors=default_colors.get(category, [{"name": "White", "hex": "#FFFFFF"}]),
+                sizes=default_sizes.get(category, ["Standard"]),
+                description=description,
+                description_ar=description_ar,
+                image=image or default_images.get(category, "core/products/tshirt.png"),
+                is_active=True
+            )
+            
+        # Clear specific local tab selection if wanted, or let tab stay
+        return redirect('admin_dashboard')
+        
+    return HttpResponseForbidden("Invalid request")
+
+def toggle_product_active(request, product_id):
+    """
+    POST View: Toggles product active/inactive state.
+    """
+    if not request.session.get('admin_authenticated', False):
+        return HttpResponseForbidden("Not authorized")
+        
+    if request.method == 'POST':
+        product = get_object_or_404(Product, id=product_id)
+        product.is_active = not product.is_active
+        product.save()
+        
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            return JsonResponse({
+                'success': True,
+                'is_active': product.is_active
+            })
+            
+        return redirect('admin_dashboard')
+        
+    return HttpResponseForbidden("Invalid request")

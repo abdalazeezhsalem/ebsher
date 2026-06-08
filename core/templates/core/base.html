@@ -77,7 +77,10 @@
                 <nav class="hidden md:flex items-center gap-4 text-xs font-semibold">
                     <a href="{% url 'home' %}" class="px-3 py-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/5 transition-all">الرئيسية (Home)</a>
                     <a href="{% url 'studio' %}" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-brand-purple to-brand-purple/80 text-white shadow-md shadow-brand-purple/15 hover:shadow-brand-purple/25 transition-all">استوديو التصميم (Studio)</a>
-                    <a href="{% url 'admin_dashboard' %}" class="px-3 py-1.5 rounded-lg text-white/40 hover:text-white/70 hover:bg-white/5 transition-all">الإنتاج (Production)</a>
+                    <a href="{% url 'track_order' %}" class="px-3 py-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/5 transition-all">تتبع طلبك (Track Order)</a>
+                    {% if request.session.admin_authenticated %}
+                    <a href="{% url 'admin_dashboard' %}" class="px-3 py-1.5 rounded-lg text-white/40 hover:text-brand-amber hover:bg-white/5 transition-all">الإنتاج (Production)</a>
+                    {% endif %}
                 </nav>
             </div>
 
@@ -123,7 +126,11 @@
                 <span>•</span>
                 <a href="{% url 'studio' %}" class="hover:text-brand-amber transition-colors">استوديو التصميم</a>
                 <span>•</span>
+                <a href="{% url 'track_order' %}" class="hover:text-brand-amber transition-colors">تتبع الطلب</a>
+                {% if request.session.admin_authenticated %}
+                <span>•</span>
                 <a href="{% url 'admin_dashboard' %}" class="hover:text-brand-amber transition-colors">لوحة تحكم الإنتاج</a>
+                {% endif %}
             </div>
         </div>
     </footer>

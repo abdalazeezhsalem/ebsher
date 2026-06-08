@@ -183,3 +183,67 @@ class AdminPanelTests(TestCase):
         
         # Check session is cleared
         self.assertFalse(self.client.session.get('admin_authenticated', False))
+
+    def test_create_and_update_product(self):
+        """
+        Authenticated administrators can create and update products.
+        """
+        session = self.client.session
+        session['admin_authenticated'] = True
+        session.save()
+        
+        from core.models import Product
+        
+        # 1. Create a product
+        create_url = reverse('save_product')
+        payload = {
+            'category': 'MUG',
+            'name': 'New Ceramic Mug',
+            'name_ar': 'كوب سيراميك جديد',
+            'base_price': '45.00',
+            'description': 'Description Eng',
+            'description_ar': 'الوصف العربي',
+            'image': 'core/products/mug.png'
+        }
+        response = self.client.post(create_url, payload)
+        self.assertEqual(response.status_code, 302)
+        
+        # Verify created in db
+        new_prod = Product.objects.get(name='New Ceramic Mug')
+        self.assertEqual(float(new_prod.base_price), 45.00)
+        self.assertEqual(new_prod.category, 'MUG')
+        
+        # 2. Update the product
+        payload['product_id'] = new_prod.id
+        payload['base_price'] = '49.99'
+        response = self.client.post(create_url, payload)
+        self.assertEqual(response.status_code, 302)
+        
+        new_prod.refresh_from_db()
+        self.assertEqual(float(new_prod.base_price), 49.99)
+
+    def test_toggle_product_active(self):
+        """
+        Authenticated administrators can toggle the active status of products.
+        """
+        session = self.client.session
+        session['admin_authenticated'] = True
+        session.save()
+        
+        from core.models import Product
+        test_product = Product.objects.create(
+            category='TSHIRT',
+            name='Test Shirt',
+            name_ar='تيشيرت تجريبي',
+            slug='test-shirt',
+            base_price=99.00,
+            is_active=True
+        )
+        
+        toggle_url = reverse('toggle_product_active', args=[test_product.id])
+        response = self.client.post(toggle_url)
+        self.assertEqual(response.status_code, 302)
+        
+        test_product.refresh_from_db()
+        self.assertFalse(test_product.is_active)
+
