@@ -1,0 +1,188 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}إبشر | لخدمات الطباعة المخصصة{% endblock %}</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            purple: '#7C3AED',
+                            amber: '#F59E0B',
+                            dark: '#0F0A1A',
+                            card: 'rgba(255, 255, 255, 0.03)',
+                            border: 'rgba(255, 255, 255, 0.06)'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Cairo', 'Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Cairo (Arabic) & Inter (English) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+            background-color: #0F0A1A;
+            color: #FFFFFF;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 10, 26, 0.9);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(124, 58, 237, 0.4);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(245, 158, 11, 0.6);
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="flex flex-col min-h-full">
+    <!-- Navbar -->
+    <header class="sticky top-0 z-50 border-b border-brand-border backdrop-blur-2xl bg-brand-dark/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-6">
+                <!-- Logo -->
+                <a href="{% url 'home' %}" class="flex items-center gap-3 group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-purple to-brand-amber flex items-center justify-center shadow-lg shadow-brand-purple/20 transition-all duration-300 group-hover:scale-105">
+                        <span class="text-sm font-black text-white">إ</span>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-black leading-tight tracking-wide text-white group-hover:text-brand-purple transition-all duration-300">
+                            إبشر <span class="text-brand-amber font-mono font-bold text-xs">Absher</span>
+                        </h1>
+                        <p class="text-[9px] text-white/30 tracking-widest uppercase">Custom Print</p>
+                    </div>
+                </a>
+
+                <!-- Navigation Links -->
+                <nav class="hidden md:flex items-center gap-4 text-xs font-semibold">
+                    <a href="{% url 'home' %}" class="px-3 py-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/5 transition-all">الرئيسية (Home)</a>
+                    <a href="{% url 'studio' %}" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-brand-purple to-brand-purple/80 text-white shadow-md shadow-brand-purple/15 hover:shadow-brand-purple/25 transition-all">استوديو التصميم (Studio)</a>
+                    <a href="{% url 'admin_dashboard' %}" class="px-3 py-1.5 rounded-lg text-white/40 hover:text-white/70 hover:bg-white/5 transition-all">الإنتاج (Production)</a>
+                </nav>
+            </div>
+
+            <!-- Left Actions -->
+            <div class="flex items-center gap-3">
+                <!-- Language Toggle (Simulated with JS) -->
+                <button onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-lg bg-white/5 border border-brand-border text-[10px] font-bold text-white/70 hover:text-white hover:bg-white/10 transition-all cursor-pointer">
+                    <span id="lang-btn-text">English</span>
+                </button>
+
+                <!-- Cart Button -->
+                <a href="{% url 'cart' %}" class="relative p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-brand-border text-white transition-all group">
+                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="21" r="1" />
+                        <circle cx="20" cy="21" r="1" />
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                    </svg>
+                    <span id="cart-badge" class="absolute -top-1 -left-1 hidden min-w-[18px] h-[18px] px-1 rounded-full bg-brand-amber text-[9px] font-bold text-black flex items-center justify-center font-mono">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-brand-border bg-brand-dark/40 py-8 text-center text-xs text-white/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
+            <div class="flex items-center justify-center gap-2">
+                <div class="w-6 h-6 rounded-md bg-gradient-to-br from-brand-purple to-brand-amber flex items-center justify-center">
+                    <span class="text-xs font-black text-white">إ</span>
+                </div>
+                <span class="font-bold text-white/60">منصة إبشر للطباعة المخصصة © 2026</span>
+            </div>
+            <p class="max-w-md mx-auto text-[10px] leading-relaxed">
+                نقوم بطباعة تصاميمك بدقة متناهية على الأكواب، التيشيرتات، الميداليات، والحقائب مع معالجة ذكية بالذكاء الاصطناعي لضمان الجودة.
+            </p>
+            <div class="flex items-center justify-center gap-4 text-[10px] text-white/50 pt-2">
+                <a href="{% url 'home' %}" class="hover:text-brand-amber transition-colors">الرئيسية</a>
+                <span>•</span>
+                <a href="{% url 'studio' %}" class="hover:text-brand-amber transition-colors">استوديو التصميم</a>
+                <span>•</span>
+                <a href="{% url 'admin_dashboard' %}" class="hover:text-brand-amber transition-colors">لوحة تحكم الإنتاج</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Global JS helpers for language and cart sync -->
+    <script>
+        // Synchronize cart count from local storage
+        function updateCartBadge() {
+            try {
+                const cart = JSON.parse(localStorage.getItem('absher_cart') || '[]');
+                const badge = document.getElementById('cart-badge');
+                if (badge) {
+                    const count = cart.reduce((sum, item) => sum + parseInt(item.quantity || 1), 0);
+                    if (count > 0) {
+                        badge.textContent = count;
+                        badge.classList.remove('hidden');
+                    } else {
+                        badge.classList.add('hidden');
+                    }
+                }
+            } catch (e) {
+                console.error("Failed to parse cart badge:", e);
+            }
+        }
+
+        // Initialize language selection
+        function initLanguage() {
+            const currentLang = localStorage.getItem('absher_lang') || 'ar';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            
+            const btnText = document.getElementById('lang-btn-text');
+            if (btnText) {
+                btnText.textContent = currentLang === 'ar' ? 'English' : 'العربية';
+            }
+            
+            // Adjust layout based on dir
+            if (currentLang === 'en') {
+                document.body.classList.add('font-sans');
+                document.body.classList.remove('font-sans'); // Swap class lists
+            }
+        }
+
+        function toggleLanguage() {
+            const currentLang = localStorage.getItem('absher_lang') || 'ar';
+            const nextLang = currentLang === 'ar' ? 'en' : 'ar';
+            localStorage.setItem('absher_lang', nextLang);
+            initLanguage();
+            // Dispatch custom event to let other page modules refresh bilingual contents
+            window.dispatchEvent(new Event('absher_lang_changed'));
+            window.location.reload(); // Reload to sync Django server template localization
+        }
+
+        // Run hooks on load
+        window.addEventListener('DOMContentLoaded', () => {
+            initLanguage();
+            updateCartBadge();
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,295 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}إبشر | استوديو التصميم المخصص{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* Slider styling customizer */
+    input[type="range"] {
+        accent-color: #7C3AED;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-brand-dark text-white pb-16">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Studio Grid Layout -->
+        <div class="flex flex-col lg:flex-row gap-6">
+            
+            <!-- ===== LEFT PANEL: CONTROLS ===== -->
+            <aside class="lg:w-80 xl:w-[350px] flex-shrink-0 space-y-5">
+                
+                <!-- Product Category & Properties Selector -->
+                <div class="p-4 rounded-2xl bg-brand-card border border-brand-border backdrop-blur-xl shadow-lg">
+                    <h3 class="text-xs font-bold text-white/50 mb-3 text-right">اختر المنتج والمواصفات (Product & Specs)</h3>
+                    
+                    <!-- Products Strip -->
+                    <div class="grid grid-cols-4 gap-2 mb-4" dir="rtl">
+                        <button onclick="changeProduct('TSHIRT')" id="btn-prod-TSHIRT" class="p-2 rounded-xl border border-brand-purple bg-brand-purple/10 text-white text-center hover:bg-brand-purple/20 transition-all cursor-pointer">
+                            <span class="text-xs font-bold block">تيشيرت</span>
+                            <span class="text-[9px] text-white/40 block font-mono">T-Shirt</span>
+                        </button>
+                        <button onclick="changeProduct('MUG')" id="btn-prod-MUG" class="p-2 rounded-xl border border-brand-border bg-white/5 text-white/70 text-center hover:bg-white/10 transition-all cursor-pointer">
+                            <span class="text-xs font-bold block">كوب</span>
+                            <span class="text-[9px] text-white/40 block font-mono">Mug</span>
+                        </button>
+                        <button onclick="changeProduct('MEDAL')" id="btn-prod-MEDAL" class="p-2 rounded-xl border border-brand-border bg-white/5 text-white/70 text-center hover:bg-white/10 transition-all cursor-pointer">
+                            <span class="text-xs font-bold block">ميدالية</span>
+                            <span class="text-[9px] text-white/40 block font-mono">Medal</span>
+                        </button>
+                        <button onclick="changeProduct('BAG')" id="btn-prod-BAG" class="p-2 rounded-xl border border-brand-border bg-white/5 text-white/70 text-center hover:bg-white/10 transition-all cursor-pointer">
+                            <span class="text-xs font-bold block">حقيبة</span>
+                            <span class="text-[9px] text-white/40 block font-mono">Bag</span>
+                        </button>
+                    </div>
+
+                    <!-- Color Picker -->
+                    <div class="space-y-2 text-right">
+                        <span class="text-[10px] text-white/40 block">لون المنتج (Product Color)</span>
+                        <div id="color-picker-container" class="flex flex-wrap gap-2 justify-start" dir="rtl"></div>
+                    </div>
+
+                    <div class="my-3 border-t border-white/5"></div>
+
+                    <!-- Size Picker -->
+                    <div class="space-y-2 text-right">
+                        <span class="text-[10px] text-white/40 block">المقاس (Size)</span>
+                        <div id="size-picker-container" class="flex flex-wrap gap-2 justify-start" dir="rtl"></div>
+                    </div>
+                </div>
+
+                <!-- Customizations Forms (Tabs) -->
+                <div class="p-4 rounded-2xl bg-brand-card border border-brand-border backdrop-blur-xl shadow-lg">
+                    <!-- Tab Headers -->
+                    <div class="flex rounded-xl bg-white/5 p-1 mb-4" dir="rtl">
+                        <button onclick="switchTab('text')" id="tab-text-btn" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition-all bg-brand-purple text-white cursor-pointer">
+                            ✦ نص (Text)
+                        </button>
+                        <button onclick="switchTab('image')" id="tab-image-btn" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition-all text-white/50 hover:text-white/80 cursor-pointer">
+                            ◇ شعار / صورة (Image)
+                        </button>
+                    </div>
+
+                    <!-- TEXT CONTROLS -->
+                    <div id="panel-text" class="space-y-4 text-right">
+                        <div>
+                            <input type="text" id="text-string-input" placeholder="اكتب النص المخصص هنا..." dir="auto" class="w-full px-3 py-2 rounded-xl bg-white/5 border border-brand-border text-white text-xs focus:outline-none focus:border-brand-purple transition-all">
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] text-white/40 mb-1">الخط (Font)</label>
+                                <select id="font-family-select" class="w-full px-2 py-1.5 rounded-xl bg-white/5 border border-brand-border text-white text-[11px] focus:outline-none cursor-pointer [&>option]:bg-brand-dark">
+                                    <option value="Cairo, sans-serif">Cairo (عربي)</option>
+                                    <option value="Arial, sans-serif">Arial</option>
+                                    <option value="Georgia, serif">Georgia</option>
+                                    <option value="Courier New, monospace">Courier New</option>
+                                    <option value="Impact, sans-serif">Impact</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-white/40 mb-1">اللون (Color)</label>
+                                <div class="flex items-center gap-1.5">
+                                    <input type="color" id="text-color-input" value="#FFFFFF" class="w-7 h-7 rounded border-0 bg-transparent cursor-pointer [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded">
+                                    <span id="text-color-hex" class="text-[9px] font-mono text-white/40">#FFFFFF</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 pt-1" dir="rtl">
+                            <button onclick="toggleBold()" id="btn-font-bold" class="w-7 h-7 rounded bg-white/5 border border-brand-border text-xs font-bold flex items-center justify-center cursor-pointer transition-all hover:bg-white/10">B</button>
+                            <button onclick="toggleItalic()" id="btn-font-italic" class="w-7 h-7 rounded bg-white/5 border border-brand-border text-xs italic flex items-center justify-center cursor-pointer transition-all hover:bg-white/10">I</button>
+                            <button onclick="addTextElement()" class="flex-1 py-1.5 rounded-xl bg-brand-purple text-white font-bold text-xs shadow-md shadow-brand-purple/15 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer">إضافة النص (Add Text)</button>
+                        </div>
+                    </div>
+
+                    <!-- IMAGE UPLOADER -->
+                    <div id="panel-image" class="hidden space-y-4 text-right">
+                        <!-- Dropzone -->
+                        <div id="image-dropzone" onclick="triggerFileSelect()" class="p-6 rounded-xl border-2 border-dashed border-white/15 bg-white/5 text-center cursor-pointer hover:bg-white/[0.07] hover:border-white/30 transition-all relative">
+                            <input type="file" id="logo-file-input" accept=".png,.jpg,.jpeg,.svg" onchange="handleFileSelect(event)" class="hidden">
+                            <div id="dropzone-idle" class="space-y-1">
+                                <svg class="w-6 h-6 text-white/30 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                                </svg>
+                                <p class="text-xs text-white/60">اسحب شعارك هنا أو اضغط لرفعه</p>
+                                <p class="text-[9px] text-white/20">PNG, JPG, SVG — Max 5MB</p>
+                            </div>
+                            <div id="dropzone-loading" class="hidden space-y-2 py-2">
+                                <div class="w-6 h-6 border-2 border-brand-purple border-t-transparent rounded-full animate-spin mx-auto"></div>
+                                <p class="text-[10px] text-brand-purple">جاري الرفع وفحص الجودة...</p>
+                            </div>
+                        </div>
+
+                        <!-- Quality Audit Banner -->
+                        <div id="quality-audit-banner" class="hidden p-3 rounded-xl text-[11px] leading-relaxed"></div>
+
+                        <!-- AI background remover option -->
+                        <div id="ai-remover-card" class="hidden p-3 rounded-xl bg-brand-purple/10 border border-brand-purple/20 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-bold text-brand-purple">إزالة الخلفية بالذكاء الاصطناعي (AI)</span>
+                                <span class="px-1 py-0.5 rounded bg-brand-purple/20 text-brand-purple text-[8px] font-mono">ONNX rembg</span>
+                            </div>
+                            <p class="text-[9px] text-white/40 leading-snug">سنقوم بتشغيل خوارزمية AI لفصل الشعار وعزل ألوان الخلفية لجعله شفافاً وجاهزاً للطباعة.</p>
+                            
+                            <!-- Refinement Slider -->
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-[9px] text-white/40">
+                                    <span>حساسية العزل (Refinement Tolerance)</span>
+                                    <span id="ai-tolerance-val" class="font-mono text-brand-purple font-bold">50%</span>
+                                </div>
+                                <input type="range" id="ai-tolerance-range" min="0" max="100" value="50" oninput="document.getElementById('ai-tolerance-val').textContent = this.value + '%'" class="w-full h-1 bg-white/10 rounded-lg cursor-pointer">
+                            </div>
+
+                            <button id="ai-remove-btn" onclick="applyAiBackgroundRemoval()" class="w-full py-1.5 rounded-lg bg-brand-purple text-white text-[10px] font-bold shadow transition-all cursor-pointer flex items-center justify-center gap-1.5">
+                                <span id="ai-spinner" class="hidden w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                                <span>✨ بدء الإزالة بالذكاء الاصطناعي</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Element Alignment & Properties Panel (Displays only when an element is selected) -->
+                <div id="properties-panel" class="hidden p-4 rounded-2xl bg-brand-card border border-brand-border backdrop-blur-xl shadow-lg text-right space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h4 id="prop-title" class="text-xs font-bold text-white/70">العنصر المحدد</h4>
+                        <button onclick="deleteSelectedElement()" class="text-[10px] px-2 py-0.5 rounded bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500/20 transition-all cursor-pointer">🗑 حذف</button>
+                    </div>
+
+                    <!-- Alignment buttons -->
+                    <div class="space-y-1.5">
+                        <label class="block text-[9px] text-white/30">المحاذاة السريعة (Alignment)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="alignElementCenter('horizontal')" class="py-1 px-2 rounded-lg bg-white/5 border border-brand-border text-[10px] text-white/70 hover:text-white hover:bg-white/10 transition-all cursor-pointer">↔ توسيط أفقي</button>
+                            <button onclick="alignElementCenter('vertical')" class="py-1 px-2 rounded-lg bg-white/5 border border-brand-border text-[10px] text-white/70 hover:text-white hover:bg-white/10 transition-all cursor-pointer">↕ توسيط عمودي</button>
+                        </div>
+                    </div>
+
+                    <!-- Size / Scale Slider -->
+                    <div>
+                        <div class="flex justify-between text-[9px] text-white/30 mb-1">
+                            <span id="prop-slider-label">الحجم (Scale)</span>
+                            <span id="prop-slider-val" class="font-mono text-brand-purple">100%</span>
+                        </div>
+                        <input type="range" id="prop-size-range" min="10" max="200" value="100" oninput="handleSizeRangeInput(this.value)" class="w-full h-1 bg-white/10 rounded-lg cursor-pointer">
+                    </div>
+
+                    <!-- Rotation dial -->
+                    <div>
+                        <div class="flex justify-between text-[9px] text-white/30 mb-1">
+                            <span>الدوران (Rotation)</span>
+                            <span id="prop-rot-val" class="font-mono text-brand-purple">0°</span>
+                        </div>
+                        <input type="range" id="prop-rot-range" min="-180" max="180" value="0" oninput="handleRotRangeInput(this.value)" class="w-full h-1 bg-white/10 rounded-lg cursor-pointer mb-2">
+                        
+                        <!-- Fine tuning buttons -->
+                        <div class="flex gap-1 justify-between font-mono text-[9px] text-white/40">
+                            <button onclick="adjustRotation(-15)" class="py-0.5 px-1 rounded bg-white/5 hover:bg-white/10 cursor-pointer">-15°</button>
+                            <button onclick="adjustRotation(-1)" class="py-0.5 px-1 rounded bg-white/5 hover:bg-white/10 cursor-pointer">-1°</button>
+                            <button onclick="adjustRotation(1)" class="py-0.5 px-1 rounded bg-white/5 hover:bg-white/10 cursor-pointer">+1°</button>
+                            <button onclick="adjustRotation(15)" class="py-0.5 px-1 rounded bg-white/5 hover:bg-white/10 cursor-pointer">+15°</button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+            
+            <!-- ===== CENTER: INTERACTIVE CANVAS ===== -->
+            <div class="flex-1 flex flex-col items-center justify-start gap-4">
+                <div class="relative rounded-2xl overflow-hidden shadow-2xl border border-brand-border bg-brand-dark/50 p-2 flex items-center justify-center">
+                    <canvas id="design-canvas" width="500" height="500" class="w-full max-w-[500px] h-auto block cursor-crosshair" style="touch-action: none;"></canvas>
+                </div>
+                <!-- Controls info -->
+                <div class="flex gap-4 text-[10px] text-white/20 justify-center">
+                    <span>🖱 انقر للاختيار (Click to Select)</span>
+                    <span>•</span>
+                    <span>↕ اسحب للتحريك (Drag to Move)</span>
+                    <span>•</span>
+                    <span>Shift+اسحب للدوران (Shift+Drag to Rotate)</span>
+                </div>
+            </div>
+
+            <!-- ===== RIGHT PANEL: LIVE PREVIEW & PRICING ===== -->
+            <aside class="lg:w-80 xl:w-[350px] flex-shrink-0 space-y-5">
+                
+                <!-- Live 3D / Warped Preview Mockup -->
+                <div class="p-4 rounded-2xl bg-brand-card border border-brand-border backdrop-blur-xl shadow-lg text-right">
+                    <h3 class="text-xs font-bold text-white/50 mb-3">المعاينة الواقعية (Live Preview)</h3>
+                    
+                    <div class="aspect-square w-full rounded-xl overflow-hidden bg-black/20 border border-white/5 flex items-center justify-center p-4 relative group">
+                        <canvas id="preview-canvas" width="250" height="250" class="w-full h-full object-contain"></canvas>
+                        <div class="absolute bottom-2 left-2 text-[8px] px-1.5 py-0.5 rounded bg-brand-purple/20 border border-brand-purple/30 text-brand-purple font-mono">3D Live Preview</div>
+                    </div>
+                </div>
+
+                <!-- Pricing Panel & Add to Cart -->
+                <div class="p-4 rounded-2xl bg-brand-card border border-brand-border backdrop-blur-xl shadow-lg text-right space-y-4">
+                    <h3 class="text-xs font-bold text-white/50">ملخص التسعير (Pricing Summary)</h3>
+                    
+                    <!-- Breakdown -->
+                    <div class="p-3 rounded-xl bg-white/5 border border-white/5 space-y-2 text-[11px] text-white/60">
+                        <div class="flex justify-between">
+                            <span>السعر الأساسي (Base Price)</span>
+                            <span id="price-base" class="font-mono text-white">0.00 ر.س</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>إضافات المقاس (Size Premium)</span>
+                            <span id="price-size-premium" class="font-mono text-white">0.00 ر.س</span>
+                        </div>
+                        <div id="price-design-row" class="flex justify-between hidden">
+                            <span>رسوم تصميم مخصص (Design Fee)</span>
+                            <span class="font-mono text-brand-amber">+10.00 ر.س</span>
+                        </div>
+                        <div class="border-t border-white/10 pt-2 mt-2 flex justify-between font-bold text-white text-xs">
+                            <span>سعر القطعة (Unit Price)</span>
+                            <span id="price-unit" class="font-mono">0.00 ر.س</span>
+                        </div>
+                    </div>
+
+                    <!-- Quantity -->
+                    <div class="space-y-1.5">
+                        <label class="block text-[10px] text-white/40">الكمية (Quantity)</label>
+                        <div class="flex items-center gap-3">
+                            <button onclick="adjustQty(-1)" class="w-9 h-9 rounded-xl bg-white/5 border border-brand-border text-white flex items-center justify-center font-bold hover:bg-white/10 cursor-pointer">-</button>
+                            <input type="number" id="qty-input" min="1" max="100" value="1" onchange="handleQtyChange(this.value)" class="flex-grow py-2 rounded-xl bg-white/5 border border-brand-border text-white text-center text-sm font-bold font-mono focus:outline-none focus:ring-1 focus:ring-brand-purple">
+                            <button onclick="adjustQty(1)" class="w-9 h-9 rounded-xl bg-white/5 border border-brand-border text-white flex items-center justify-center font-bold hover:bg-white/10 cursor-pointer">+</button>
+                        </div>
+                    </div>
+
+                    <!-- Total -->
+                    <div class="p-4 rounded-xl bg-gradient-to-br from-brand-purple/20 to-brand-amber/10 border border-brand-purple/20 flex justify-between items-center">
+                        <span class="text-xs text-white/70">المجموع (Total Price)</span>
+                        <div class="text-left font-mono">
+                            <span id="price-total" class="text-lg font-black text-white block leading-none">0.00 ر.س</span>
+                            <span id="price-total-details" class="text-[9px] text-white/30 block mt-1">0.00 ر.س × 1 قطعة</span>
+                        </div>
+                    </div>
+
+                    <!-- Add Button -->
+                    <button id="add-to-cart-btn" onclick="addToCart()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-brand-purple to-brand-amber text-black hover:text-white font-bold text-xs shadow-lg shadow-brand-purple/20 hover:scale-[1.01] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2">
+                        <span id="cart-spinner" class="hidden w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin"></span>
+                        <span id="cart-btn-text">إضافة إلى السلة (Add to Cart)</span>
+                    </button>
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Product configuration endpoints -->
+<script>
+    const csrfToken = "{{ csrf_token }}";
+    const uploadUrl = "{% url 'studio_upload' %}";
+    const removeBgUrl = "{% url 'studio_remove_bg' %}";
+    const generatePreviewUrl = "{% url 'studio_generate_preview' %}";
+    const cartUrl = "{% url 'cart' %}";
+    const defaultCategory = "{{ default_category }}";
+    const staticBaseUrl = "{% static '' %}";
+</script>
+<!-- Studio Canvas Logic -->
+<script src="{% static 'studio/js/canvas.js' %}"></script>
+{% endblock %}

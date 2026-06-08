@@ -1,0 +1,229 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}إبشر | الصفحة الرئيسية للطباعة المخصصة{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative overflow-hidden py-16 sm:py-24 lg:py-32">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-brand-purple/20 via-transparent to-transparent pointer-events-none"></div>
+    <div class="absolute -top-40 -right-40 w-96 h-96 bg-brand-purple/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-brand-amber/5 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+            <!-- Text Content -->
+            <div class="space-y-6 text-right" id="hero-text">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-purple/10 border border-brand-purple/25 text-brand-purple text-xs font-semibold">
+                    <span>✨ منصة الطباعة المخصصة الأولى بالمملكة</span>
+                </div>
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-tight">
+                    حول أفكارك الإبداعية <br>
+                    إلى <span class="bg-gradient-to-r from-brand-purple to-brand-amber bg-clip-text text-transparent">منتجات حقيقية!</span>
+                </h1>
+                <p class="text-sm text-white/50 leading-relaxed max-w-xl">
+                    صمم بكل سهولة واحترافية. تيشيرتات قطنية، أكواب سيراميك، ميداليات أنيقة، وحقائب توت متميزة. معالجة ذكية بالذكاء الاصطناعي لفصل الخلفيات وضمان جودة الطباعة قبل البدء بالإنتاج.
+                </p>
+                <div class="flex flex-wrap gap-4 pt-2">
+                    <a href="{% url 'studio' %}" class="px-8 py-3.5 rounded-xl bg-gradient-to-r from-brand-purple to-brand-amber text-white font-bold text-sm shadow-xl shadow-brand-purple/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
+                        ابدأ التصميم الآن (Start Design)
+                    </a>
+                    <a href="#categories" class="px-6 py-3.5 rounded-xl bg-white/5 border border-brand-border text-white hover:bg-white/10 text-sm font-semibold transition-all">
+                        تصفح المنتجات
+                    </a>
+                </div>
+            </div>
+
+            <!-- Floating Image Previews -->
+            <div class="relative flex items-center justify-center min-h-[300px]">
+                <div class="w-72 h-72 rounded-full bg-brand-purple/10 border border-brand-purple/20 absolute animate-pulse"></div>
+                <div class="relative grid grid-cols-2 gap-4 max-w-md w-full p-4">
+                    <!-- T-shirt preview card -->
+                    <div class="p-4 rounded-2xl bg-white/[0.02] border border-brand-border backdrop-blur-md shadow-2xl rotate-[-3deg] hover:rotate-0 hover:scale-105 transition-all duration-300">
+                        <img src="{% static 'core/products/tshirt.png' %}" alt="T-Shirt Template" class="w-full h-28 object-contain">
+                        <p class="text-[10px] text-white/40 mt-2 text-center font-mono">Premium T-Shirt</p>
+                    </div>
+                    <!-- Mug preview card -->
+                    <div class="p-4 rounded-2xl bg-white/[0.02] border border-brand-border backdrop-blur-md shadow-2xl translate-y-6 rotate-[5deg] hover:rotate-0 hover:scale-105 transition-all duration-300">
+                        <img src="{% static 'core/products/mug.png' %}" alt="Mug Template" class="w-full h-28 object-contain">
+                        <p class="text-[10px] text-white/40 mt-2 text-center font-mono">Ceramic Mug</p>
+                    </div>
+                    <!-- Medal preview card -->
+                    <div class="p-4 rounded-2xl bg-white/[0.02] border border-brand-border backdrop-blur-md shadow-2xl rotate-[3deg] hover:rotate-0 hover:scale-105 transition-all duration-300">
+                        <img src="{% static 'core/products/medal.png' %}" alt="Medal Template" class="w-full h-28 object-contain">
+                        <p class="text-[10px] text-white/40 mt-2 text-center font-mono">Custom Medal</p>
+                    </div>
+                    <!-- Bag preview card -->
+                    <div class="p-4 rounded-2xl bg-white/[0.02] border border-brand-border backdrop-blur-md shadow-2xl translate-y-6 rotate-[-5deg] hover:rotate-0 hover:scale-105 transition-all duration-300">
+                        <img src="{% static 'core/products/bag.png' %}" alt="Bag Template" class="w-full h-28 object-contain">
+                        <p class="text-[10px] text-white/40 mt-2 text-center font-mono">Tote Bag</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section id="categories" class="py-16 border-t border-brand-border bg-white/[0.01]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-xl mx-auto mb-12">
+            <h2 class="text-2xl sm:text-3xl font-black text-white">منتجاتنا المتاحة للتخصيص</h2>
+            <p class="text-xs text-white/40 mt-2">اختر المنتج الذي ترغب في طباعة تصميمك أو شعارك عليه</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for cat_key, cat in categories_info.items %}
+            <div class="p-6 rounded-2xl bg-white/[0.02] border border-brand-border hover:border-brand-purple/50 shadow-xl transition-all duration-300 flex flex-col justify-between group">
+                <div>
+                    <div class="h-40 w-full overflow-hidden rounded-xl bg-white/[0.02] flex items-center justify-center p-4 relative mb-4">
+                        <img src="{% static cat.image %}" alt="{{ cat.name_ar }}" class="h-full object-contain transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-brand-dark/50 to-transparent"></div>
+                    </div>
+                    <h3 class="text-base font-bold text-white group-hover:text-brand-purple transition-all">{{ cat.name_ar }}</h3>
+                    <p class="text-[10px] text-white/40 font-mono mt-0.5">{{ cat.name }}</p>
+                    <p class="text-xs text-white/50 mt-2 leading-relaxed min-h-[40px]">{{ cat.description }}</p>
+                </div>
+                <div class="mt-4 pt-4 border-t border-white/5 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] text-white/30 block">تبدأ من</span>
+                        <span class="text-sm font-black text-brand-amber font-mono">{{ cat.min_price }} ر.س</span>
+                    </div>
+                    <a href="{% url 'studio' %}?category={{ cat_key }}" class="p-2 rounded-xl bg-brand-purple/10 border border-brand-purple/20 text-brand-purple hover:bg-brand-purple hover:text-white transition-all">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Gallery Section (Bento Layout) -->
+<section class="py-16 border-t border-brand-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-xl mx-auto mb-12">
+            <h2 class="text-2xl sm:text-3xl font-black text-white">معرض الأعمال المنفذة</h2>
+            <p class="text-xs text-white/40 mt-2">نماذج حقيقية لمنتجات قمنا بطباعتها لعملائنا بجودة عالية</p>
+        </div>
+
+        <!-- Bento Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[220px]">
+            {% for item in gallery_items %}
+            <div class="relative rounded-2xl border border-brand-border bg-white/[0.02] overflow-hidden group cursor-pointer shadow-lg
+                        {% if forloop.counter == 1 %}md:col-span-2 md:row-span-2{% elif forloop.counter == 4 %}md:col-span-2{% endif %}"
+                 onclick="openLightbox('{{ item.title_ar }}', '{{ item.description_ar }}', '{% static item.image_url %}', '{{ item.get_category_display }}')">
+                
+                <!-- Background Image -->
+                <div class="absolute inset-0 bg-[#0F0A1A] flex items-center justify-center p-8 group-hover:scale-105 transition-transform duration-700">
+                    <img src="{% static item.image_url %}" alt="{{ item.title_ar }}" class="h-full object-contain">
+                </div>
+                <!-- Dark Overlay -->
+                <div class="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/40 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                
+                <!-- Info text -->
+                <div class="absolute bottom-0 right-0 left-0 p-6 text-right">
+                    <span class="px-2 py-0.5 rounded bg-brand-purple/20 text-brand-purple text-[9px] font-bold border border-brand-purple/30 mb-2 inline-block">
+                        {{ item.get_category_display }}
+                    </span>
+                    <h3 class="text-base font-black text-white group-hover:text-brand-amber transition-colors">{{ item.title_ar }}</h3>
+                    <p class="text-xs text-white/50 mt-1 truncate max-w-md">{{ item.description_ar }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Lightbox Modal -->
+<div id="lightbox" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+    <div class="relative w-full max-w-2xl bg-brand-dark border border-brand-border rounded-2xl overflow-hidden shadow-2xl flex flex-col md:flex-row text-right">
+        <button onclick="closeLightbox()" class="absolute top-4 left-4 z-10 w-8 h-8 rounded-full bg-white/5 border border-brand-border text-white flex items-center justify-center hover:bg-white/10 transition-colors cursor-pointer font-bold">×</button>
+        <div class="flex-1 bg-black/25 p-6 flex items-center justify-center min-h-[250px]">
+            <img id="lightbox-img" src="" alt="" class="max-h-[300px] object-contain">
+        </div>
+        <div class="w-full md:w-[280px] p-6 space-y-3 bg-white/[0.01] flex flex-col justify-center">
+            <span id="lightbox-category" class="px-2 py-0.5 rounded bg-brand-purple/20 text-brand-purple text-[9px] font-bold border border-brand-purple/30 inline-block w-fit"></span>
+            <h3 id="lightbox-title" class="text-lg font-black text-white"></h3>
+            <p id="lightbox-desc" class="text-xs text-white/60 leading-relaxed"></p>
+            <div class="pt-4">
+                <a href="{% url 'studio' %}" class="w-full py-2 rounded-xl bg-brand-purple hover:bg-brand-purple/90 text-white text-center font-bold text-xs shadow-md block">
+                    صمم مثله الآن
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Customer Reviews Section -->
+<section class="py-16 border-t border-brand-border bg-white/[0.01] overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-xl mx-auto mb-12">
+            <h2 class="text-2xl sm:text-3xl font-black text-white">آراء عملائنا السعداء</h2>
+            <p class="text-xs text-white/40 mt-2">ماذا يقول عملاؤنا عن جودة الطباعة وسرعة الخدمة لدينا</p>
+        </div>
+
+        <!-- Horizontal scroll reviews row -->
+        <div class="relative flex overflow-x-auto gap-6 pb-6 pr-1 pl-1 scrollbar-thin">
+            {% for review in reviews %}
+            <div class="min-w-[280px] md:min-w-[340px] max-w-[340px] flex-shrink-0 p-6 rounded-2xl bg-white/[0.02] border border-brand-border shadow-md text-right space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="font-bold text-sm text-white">{{ review.customer_name }}</h4>
+                        <span class="text-[9px] text-white/30 font-mono">{{ review.get_product_category_display }}</span>
+                    </div>
+                    <!-- Stars -->
+                    <div class="flex gap-0.5 text-brand-amber font-bold text-xs font-mono">
+                        {% if review.rating == 5 %}★★★★★{% elif review.rating == 4 %}★★★★☆{% else %}★★★☆☆{% endif %}
+                    </div>
+                </div>
+                <p class="text-xs text-white/60 leading-relaxed min-h-[60px]">
+                    "{{ review.comment_ar }}"
+                </p>
+                <p class="text-[9px] text-white/20 text-left">
+                    {{ review.created_at|date:"Y-m-d" }}
+                </p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-16 sm:py-20 border-t border-brand-border relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-br from-brand-purple/10 to-brand-amber/5 pointer-events-none"></div>
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative text-center space-y-6">
+        <h2 class="text-3xl sm:text-4xl font-black text-white">هل أنت مستعد لبدء تصميمك الخاص؟</h2>
+        <p class="text-sm text-white/50 max-w-lg mx-auto leading-relaxed">
+            لا نلزمك بأي حد أدنى للطلب. تيشيرت واحد أو مئات الأكواب لمناسباتك، نضمن لك جودة الطباعة والاهتمام بأدق التفاصيل.
+        </p>
+        <div class="pt-2">
+            <a href="{% url 'studio' %}" class="inline-flex items-center gap-3 px-8 py-4 rounded-xl bg-gradient-to-r from-brand-purple to-brand-amber text-white font-bold text-sm shadow-xl shadow-brand-purple/20 hover:scale-105 active:scale-[0.98] transition-all">
+                ✦ ادخل استوديو التصميم الذكي
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Lightbox JS scripts -->
+<script>
+    function openLightbox(title, desc, imgUrl, category) {
+        document.getElementById('lightbox-title').textContent = title;
+        document.getElementById('lightbox-desc').textContent = desc;
+        document.getElementById('lightbox-img').src = imgUrl;
+        document.getElementById('lightbox-category').textContent = category;
+        
+        const lightbox = document.getElementById('lightbox');
+        lightbox.classList.remove('hidden');
+        lightbox.classList.add('flex');
+    }
+
+    function closeLightbox() {
+        const lightbox = document.getElementById('lightbox');
+        lightbox.classList.add('hidden');
+        lightbox.classList.remove('flex');
+    }
+</script>
+{% endblock %}

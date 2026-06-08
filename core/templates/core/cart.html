@@ -1,0 +1,243 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}إبشر | سلة التسوق{% endblock %}
+
+{% block content %}
+<section class="py-12 sm:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Page Title -->
+        <div class="mb-8 text-right">
+            <h1 class="text-2xl sm:text-3xl font-black text-white">سلة التسوق</h1>
+            <p class="text-xs text-white/40 mt-1">Shopping Cart</p>
+        </div>
+
+        <div class="grid lg:grid-cols-[1fr_360px] gap-8 items-start">
+            <!-- Left: Cart Items List -->
+            <div id="cart-items-container" class="space-y-4">
+                <!-- Loading State / JavaScript will populate this -->
+                <div class="p-12 rounded-2xl border border-brand-border bg-white/[0.02] text-center text-white/30">
+                    جاري تحميل محتويات السلة...
+                </div>
+            </div>
+
+            <!-- Right: Order Summary Sidebar -->
+            <aside class="space-y-4">
+                <div class="p-6 rounded-2xl border border-brand-border bg-white/[0.03] backdrop-blur-md shadow-xl text-right">
+                    <h2 class="text-base font-bold text-white mb-4">ملخص الطلب <span class="text-xs text-white/30 font-normal mr-1">Order Summary</span></h2>
+                    
+                    <div class="space-y-3 text-xs text-white/60">
+                        <div class="flex items-center justify-between">
+                            <span>عدد المنتجات (Items Count)</span>
+                            <strong id="summary-items-count" class="text-white font-mono">0</strong>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>السعر المجموع (Subtotal)</span>
+                            <strong id="summary-subtotal" class="text-white font-mono">0.00 ر.س</strong>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>رسوم التصميم (Design Fees)</span>
+                            <strong id="summary-design-fees" class="text-brand-amber font-mono">+0.00 ر.س</strong>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>الشحن (Shipping)</span>
+                            <strong class="text-green-400 font-semibold">مجاني (FREE)</strong>
+                        </div>
+                        
+                        <div class="border-t border-white/10 my-3 pt-3 flex items-center justify-between text-sm">
+                            <span class="font-bold text-white">الإجمالي النهائي (Total)</span>
+                            <strong id="summary-total" class="text-brand-amber font-black text-lg font-mono">0.00 ر.س</strong>
+                        </div>
+                    </div>
+
+                    <div class="pt-4">
+                        <button onclick="proceedToCheckout()" id="checkout-btn" disabled class="w-full py-3.5 rounded-xl bg-gradient-to-r from-brand-purple to-brand-amber text-black hover:text-white font-bold text-xs shadow-lg shadow-brand-purple/20 hover:scale-[1.01] transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer">
+                            المتابعة لإتمام الطلب (Proceed to Checkout)
+                        </button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+<!-- Templates for JS rendering -->
+<template id="empty-cart-template">
+    <div class="p-16 rounded-2xl border border-brand-border bg-white/[0.02] text-center space-y-6">
+        <div class="w-16 h-16 rounded-full bg-white/5 border border-brand-border flex items-center justify-center mx-auto text-white/20">
+            <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <circle cx="9" cy="21" r="1" />
+                <circle cx="20" cy="21" r="1" />
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            </svg>
+        </div>
+        <div class="space-y-1">
+            <h2 class="text-lg font-bold text-white">سلة التسوق فارغة</h2>
+            <p class="text-xs text-white/30">لم تقم بإضافة أي تصاميم مخصصة إلى سلتك بعد.</p>
+        </div>
+        <a href="{% url 'studio' %}" class="inline-flex px-6 py-2.5 rounded-xl bg-brand-purple text-white text-xs font-bold shadow-md shadow-brand-purple/20 hover:scale-105 active:scale-95 transition-all">
+            صمم منتجك الأول الآن (Go to Studio)
+        </a>
+    </div>
+</template>
+
+<template id="cart-item-template">
+    <div class="p-4 sm:p-5 rounded-2xl border border-brand-border bg-white/[0.02] hover:bg-white/[0.03] transition-all flex flex-col sm:flex-row items-center gap-4 text-right">
+        <!-- Thumbnail -->
+        <div class="w-20 h-20 rounded-xl overflow-hidden bg-black/20 border border-white/5 flex items-center justify-center p-1.5 flex-shrink-0">
+            <img class="item-img h-full w-full object-contain" src="" alt="">
+        </div>
+
+        <!-- Details -->
+        <div class="flex-grow space-y-1 w-full">
+            <div class="flex items-start justify-between">
+                <h3 class="item-name text-sm font-bold text-white"></h3>
+                <button class="remove-btn text-white/30 hover:text-red-400 transition-colors p-1 cursor-pointer" title="حذف من السلة">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-white/40">
+                <p>اللون (Color): <span class="item-color text-white font-semibold"></span></p>
+                <p>المقاس (Size): <span class="item-size text-white font-semibold"></span></p>
+            </div>
+
+            <div class="item-specs-box text-[9px] text-brand-purple flex flex-col gap-0.5 pt-1">
+                <p class="item-text-info hidden"></p>
+                <p class="item-image-info hidden"></p>
+            </div>
+        </div>
+
+        <!-- Quantity Controls & Line Total -->
+        <div class="flex items-center justify-between sm:flex-col sm:items-end gap-3 w-full sm:w-fit border-t sm:border-t-0 border-white/5 pt-3 sm:pt-0">
+            <!-- Quantity buttons -->
+            <div class="flex items-center gap-2">
+                <button class="qty-minus-btn w-6 h-6 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-white flex items-center justify-center font-bold text-xs cursor-pointer">-</button>
+                <span class="item-qty text-xs font-bold font-mono text-white min-w-[16px] text-center">1</span>
+                <button class="qty-plus-btn w-6 h-6 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-white flex items-center justify-center font-bold text-xs cursor-pointer">+</button>
+            </div>
+
+            <!-- Price -->
+            <div class="text-left font-mono">
+                <p class="item-line-total text-sm font-black text-brand-amber">0.00 ر.س</p>
+                <p class="item-unit-price text-[9px] text-white/30">0.00 ر.س / قطعة</p>
+            </div>
+        </div>
+    </div>
+</template>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const staticBase = "{% static '' %}";
+
+    function renderCart() {
+        const container = document.getElementById('cart-items-container');
+        if (!container) return;
+
+        const cart = JSON.parse(localStorage.getItem('absher_cart') || '[]');
+        container.innerHTML = '';
+
+        if (cart.length === 0) {
+            const emptyTemplate = document.getElementById('empty-cart-template');
+            container.appendChild(emptyTemplate.content.cloneNode(true));
+            
+            document.getElementById('summary-items-count').textContent = '0';
+            document.getElementById('summary-subtotal').textContent = '0.00 ر.س';
+            document.getElementById('summary-design-fees').textContent = '+0.00 ر.س';
+            document.getElementById('summary-total').textContent = '0.00 ر.س';
+            document.getElementById('checkout-btn').disabled = true;
+            return;
+        }
+
+        const itemTemplate = document.getElementById('cart-item-template');
+        let subtotal = 0;
+        let designFees = 0;
+        let totalQty = 0;
+
+        cart.forEach((item, index) => {
+            const clone = itemTemplate.content.cloneNode(true);
+            
+            // Image fallback
+            const imgPath = item.designDataUrl || (staticBase + `core/products/${item.productType.toLowerCase()}.png`);
+            clone.querySelector('.item-img').src = imgPath;
+            clone.querySelector('.item-img').alt = item.productNameAr;
+            
+            clone.querySelector('.item-name').textContent = item.productNameAr + ` (${item.productName})`;
+            clone.querySelector('.item-color').textContent = item.color;
+            clone.querySelector('.item-size').textContent = item.size;
+            
+            if (item.customText) {
+                const textInfo = clone.querySelector('.item-text-info');
+                textInfo.textContent = `✦ نص مخصص: "${item.customText}"`;
+                textInfo.classList.remove('hidden');
+            }
+            if (item.customImageUrl) {
+                const imageInfo = clone.querySelector('.item-image-info');
+                imageInfo.textContent = `◇ شعار مخصص (AI Refined Image)`;
+                imageInfo.classList.remove('hidden');
+            }
+
+            clone.querySelector('.item-qty').textContent = item.quantity;
+            
+            const lineTotal = item.unitPrice * item.quantity;
+            clone.querySelector('.item-line-total').textContent = lineTotal.toFixed(2) + ' ر.س';
+            clone.querySelector('.item-unit-price').textContent = item.unitPrice.toFixed(2) + ' ر.س / قطعة';
+
+            // Wire up quantity modification buttons
+            clone.querySelector('.qty-minus-btn').onclick = () => updateQty(index, -1);
+            clone.querySelector('.qty-plus-btn').onclick = () => updateQty(index, 1);
+            clone.querySelector('.remove-btn').onclick = () => removeItem(index);
+
+            container.appendChild(clone);
+
+            // Accumulate calculations
+            const designFeePerItem = (item.customText || item.customImageUrl) ? 10 : 0;
+            const baseLineTotal = (item.unitPrice - designFeePerItem) * item.quantity;
+
+            subtotal += baseLineTotal;
+            designFees += designFeePerItem * item.quantity;
+            totalQty += item.quantity;
+        });
+
+        const total = subtotal + designFees;
+
+        document.getElementById('summary-items-count').textContent = totalQty;
+        document.getElementById('summary-subtotal').textContent = subtotal.toFixed(2) + ' ر.س';
+        document.getElementById('summary-design-fees').textContent = `+${designFees.toFixed(2)} ر.س`;
+        document.getElementById('summary-total').textContent = total.toFixed(2) + ' ر.س';
+        
+        const checkoutBtn = document.getElementById('checkout-btn');
+        checkoutBtn.disabled = false;
+    }
+
+    function updateQty(index, delta) {
+        const cart = JSON.parse(localStorage.getItem('absher_cart') || '[]');
+        if (cart[index]) {
+            cart[index].quantity = Math.max(1, Math.min(100, cart[index].quantity + delta));
+            localStorage.setItem('absher_cart', JSON.stringify(cart));
+            renderCart();
+            updateCartBadge();
+        }
+    }
+
+    function removeItem(index) {
+        const cart = JSON.parse(localStorage.getItem('absher_cart') || '[]');
+        cart.splice(index, 1);
+        localStorage.setItem('absher_cart', JSON.stringify(cart));
+        renderCart();
+        updateCartBadge();
+    }
+
+    function proceedToCheckout() {
+        window.location.href = "{% url 'checkout' %}";
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        renderCart();
+    });
+</script>
+{% endblock %}

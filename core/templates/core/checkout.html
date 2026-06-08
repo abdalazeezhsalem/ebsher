@@ -1,0 +1,251 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}إبشر | إتمام الطلب{% endblock %}
+
+{% block content %}
+<section class="py-12 sm:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Page Title -->
+        <div class="mb-8 text-right">
+            <h1 class="text-2xl sm:text-3xl font-black text-white">إتمام الطلب</h1>
+            <p class="text-xs text-white/40 mt-1">Checkout</p>
+        </div>
+
+        <div class="grid lg:grid-cols-[1fr_360px] gap-8 items-start">
+            <!-- Left: Checkout Form -->
+            <div>
+                <form id="checkout-form" onsubmit="handleFormSubmit(event)" class="space-y-6 text-right">
+                    {% csrf_token %}
+                    <!-- Customer Information -->
+                    <div class="p-6 rounded-2xl border border-brand-border bg-white/[0.02] space-y-4">
+                        <h2 class="text-base font-bold text-white mb-2">المعلومات الشخصية <span class="text-xs text-white/30 font-normal mr-1">Personal Info</span></h2>
+                        
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="name" class="block text-xs text-white/50 mb-1.5">الاسم الكامل (Full Name) <span class="text-red-400">*</span></label>
+                                <input type="text" id="name" required placeholder="أحمد محمد" class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-brand-border text-white text-xs focus:outline-none focus:ring-1 focus:ring-brand-purple">
+                            </div>
+                            <div>
+                                <label for="phone" class="block text-xs text-white/50 mb-1.5">رقم الجوال (Phone Number) <span class="text-red-400">*</span></label>
+                                <input type="tel" id="phone" required placeholder="05XXXXXXXX" class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-brand-border text-white text-xs focus:outline-none focus:ring-1 focus:ring-brand-purple font-mono" dir="ltr">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="email" class="block text-xs text-white/50 mb-1.5">البريد الإلكتروني (Email Address) <span class="text-red-400">*</span></label>
+                                <input type="email" id="email" required placeholder="example@mail.com" class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-brand-border text-white text-xs focus:outline-none focus:ring-1 focus:ring-brand-purple font-mono" dir="ltr">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Shipping Address -->
+                    <div class="p-6 rounded-2xl border border-brand-border bg-white/[0.02] space-y-4">
+                        <h2 class="text-base font-bold text-white mb-2">عنوان الشحن <span class="text-xs text-white/30 font-normal mr-1">Shipping Address</span></h2>
+                        
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="city" class="block text-xs text-white/50 mb-1.5">المدينة (City) <span class="text-red-400">*</span></label>
+                                <input type="text" id="city" required placeholder="الرياض" class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-brand-border text-white text-xs focus:outline-none focus:ring-1 focus:ring-brand-purple">
+                            </div>
+                            <div>
+                                <label for="district" class="block text-xs text-white/50 mb-1.5">الحي (District) <span class="text-red-400">*</span></label>
+                                <input type="text" id="district" required placeholder="العليا" class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-brand-border text-white text-xs focus:outline-none focus:ring-1 focus:ring-brand-purple">
+                            </div>
+                            <div>
+                                <label for="street" class="block text-xs text-white/50 mb-1.5">الشارع (Street) <span class="text-red-400">*</span></label>
+                                <input type="text" id="street" required placeholder="شارع التخصصي" class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-brand-border text-white text-xs focus:outline-none focus:ring-1 focus:ring-brand-purple">
+                            </div>
+                            <div>
+                                <label for="postal_code" class="block text-xs text-white/50 mb-1.5">الرمز البريدي (Postal Code) <span class="text-red-400">*</span></label>
+                                <input type="text" id="postal_code" required placeholder="12345" class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-brand-border text-white text-xs focus:outline-none focus:ring-1 focus:ring-brand-purple font-mono" dir="ltr">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Additional Notes -->
+                    <div class="p-6 rounded-2xl border border-brand-border bg-white/[0.02] space-y-4">
+                        <h2 class="text-base font-bold text-white mb-2">ملاحظات إضافية <span class="text-xs text-white/30 font-normal mr-1">Notes (Optional)</span></h2>
+                        <div>
+                            <textarea id="notes" rows="3" placeholder="ملاحظات حول الشحن أو الطباعة..." class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-brand-border text-white text-xs focus:outline-none focus:ring-1 focus:ring-brand-purple resize-none"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Error Alert -->
+                    <div id="error-alert" class="hidden p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-semibold"></div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="submit-order-btn" class="w-full py-4 rounded-xl bg-brand-amber hover:bg-brand-amber/95 text-black font-bold text-sm shadow-xl shadow-brand-amber/20 hover:scale-[1.01] transition-all cursor-pointer flex items-center justify-center gap-2">
+                        <span id="btn-spinner" class="hidden w-4 h-4 rounded-full border-2 border-black border-t-transparent animate-spin"></span>
+                        تأكيد طلب الشراء ورشح الإنتاج (Confirm Order)
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right: Order Summary Sidebar -->
+            <aside class="space-y-4">
+                <div class="p-6 rounded-2xl border border-brand-border bg-white/[0.03] backdrop-blur-md shadow-xl text-right">
+                    <h2 class="text-base font-bold text-white mb-4">ملخص المنتجات <span class="text-xs text-white/30 font-normal mr-1">Cart Summary</span></h2>
+                    
+                    <!-- Items Miniature -->
+                    <div id="checkout-mini-items" class="max-h-60 overflow-y-auto space-y-3 pr-1 pl-1 mb-4 scrollbar-thin"></div>
+
+                    <div class="border-t border-white/10 pt-4 space-y-2 text-xs text-white/60">
+                        <div class="flex items-center justify-between">
+                            <span>المنتجات</span>
+                            <span id="checkout-subtotal" class="font-mono text-white">0.00 ر.س</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>رسوم التصميم</span>
+                            <span id="checkout-design-fees" class="font-mono text-brand-amber">+0.00 ر.س</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>الشحن</span>
+                            <span class="text-green-400 font-semibold">مجاني</span>
+                        </div>
+                        <div class="border-t border-white/10 my-3 pt-3 flex items-center justify-between text-sm">
+                            <span class="font-bold text-white">الإجمالي</span>
+                            <span id="checkout-total" class="text-brand-amber font-black text-lg font-mono">0.00 ر.س</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const staticBase = "{% static '' %}";
+
+    function populateSummary() {
+        const miniContainer = document.getElementById('checkout-mini-items');
+        if (!miniContainer) return;
+
+        const cart = JSON.parse(localStorage.getItem('absher_cart') || '[]');
+        miniContainer.innerHTML = '';
+
+        if (cart.length === 0) {
+            window.location.href = "{% url 'cart' %}";
+            return;
+        }
+
+        let subtotal = 0;
+        let designFees = 0;
+
+        cart.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-3 text-xs';
+            
+            const imgPath = item.designDataUrl || (staticBase + `core/products/${item.productType.toLowerCase()}.png`);
+            
+            row.innerHTML = `
+                <div class="w-10 h-10 rounded-lg overflow-hidden bg-black/20 border border-white/5 flex items-center justify-center p-1 flex-shrink-0">
+                    <img class="h-full w-full object-contain" src="${imgPath}" alt="">
+                </div>
+                <div class="flex-grow min-w-0">
+                    <h4 class="font-bold text-white truncate text-[11px]">${item.productNameAr}</h4>
+                    <p class="text-[9px] text-white/30">${item.quantity} × ${item.unitPrice.toFixed(2)} ر.س</p>
+                </div>
+                <strong class="text-white font-mono">${(item.unitPrice * item.quantity).toFixed(2)} ر.س</strong>
+            `;
+            miniContainer.appendChild(row);
+
+            // Accumulate calculations
+            const designFeePerItem = (item.customText || item.customImageUrl) ? 10 : 0;
+            const baseLineTotal = (item.unitPrice - designFeePerItem) * item.quantity;
+
+            subtotal += baseLineTotal;
+            designFees += designFeePerItem * item.quantity;
+        });
+
+        const total = subtotal + designFees;
+        document.getElementById('checkout-subtotal').textContent = subtotal.toFixed(2) + ' ر.س';
+        document.getElementById('checkout-design-fees').textContent = `+${designFees.toFixed(2)} ر.س`;
+        document.getElementById('checkout-total').textContent = total.toFixed(2) + ' ر.س';
+    }
+
+    async function handleFormSubmit(event) {
+        event.preventDefault();
+        
+        const errorAlert = document.getElementById('error-alert');
+        errorAlert.classList.add('hidden');
+        
+        const btnSpinner = document.getElementById('btn-spinner');
+        const submitBtn = document.getElementById('submit-order-btn');
+        btnSpinner.classList.remove('hidden');
+        submitBtn.disabled = true;
+
+        const cart = JSON.parse(localStorage.getItem('absher_cart') || '[]');
+        if (cart.length === 0) {
+            alert('السلة فارغة!');
+            window.location.href = "{% url 'cart' %}";
+            return;
+        }
+
+        const customerName = document.getElementById('name').value.trim();
+        const customerPhone = document.getElementById('phone').value.trim();
+        const customerEmail = document.getElementById('email').value.trim();
+        const city = document.getElementById('city').value.trim();
+        const district = document.getElementById('district').value.trim();
+        const street = document.getElementById('street').value.trim();
+        const postalCode = document.getElementById('postal_code').value.trim();
+        const notes = document.getElementById('notes').value.trim();
+
+        const shippingAddress = `${street}، حي ${district}، ${city}، الرمز البريدي: ${postalCode}`;
+
+        // Format items payload matching core Order models
+        const itemsPayload = cart.map(item => ({
+            productType: item.productType,
+            productName: item.productNameAr + ` (${item.productName})`,
+            quantity: item.quantity,
+            unitPrice: item.unitPrice,
+            selectedColor: item.color,
+            selectedSize: item.size,
+            customText: item.customText || "",
+            customDesignUrl: item.customImageUrl || "", // Raw custom upload
+            finalPreviewUrl: item.designDataUrl || "",  // Photorealistic mockup
+            designData: item.designData || {}           // Detailed blueprint JSON
+        }));
+
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        try {
+            const response = await fetch("{% url 'checkout' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({
+                    customer_name: customerName,
+                    customer_phone: customerPhone,
+                    customer_email: customerEmail,
+                    shipping_address: shippingAddress,
+                    notes: notes,
+                    items: itemsPayload
+                })
+            });
+
+            const result = await response.json();
+            if (response.ok && result.success) {
+                // Clear cart from local storage
+                localStorage.removeItem('absher_cart');
+                
+                // Redirect to success page
+                window.location.href = `{% url 'checkout_success' %}?order_number=${result.order_number}`;
+            } else {
+                throw new Error(result.error || 'فشلت معالجة تأكيد الطلب.');
+            }
+        } catch (err) {
+            errorAlert.textContent = err.message;
+            errorAlert.classList.remove('hidden');
+            btnSpinner.classList.add('hidden');
+            submitBtn.disabled = false;
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        populateSummary();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'core/base.html' %}
+
+{% block title %}
+{% if is_rtl %}تسجيل الدخول لوحة تحكم الإنتاج | إبشر{% else %}Production Dashboard Login | Absher{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="min-h-[70vh] flex items-center justify-center px-4 py-12 relative overflow-hidden">
+    <!-- Background glows -->
+    <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-brand-purple/10 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-brand-amber/5 rounded-full blur-[120px] pointer-events-none"></div>
+
+    <div class="max-w-md w-full space-y-8 p-8 rounded-2xl bg-brand-card border border-brand-border backdrop-blur-xl relative z-10 shadow-2xl shadow-brand-purple/5">
+        <div class="text-center">
+            <!-- Brand icon -->
+            <div class="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-purple to-brand-amber flex items-center justify-center shadow-lg shadow-brand-purple/35 mb-6">
+                <span class="text-2xl font-black text-white">إ</span>
+            </div>
+            
+            <h2 class="text-2xl font-black tracking-tight text-white">
+                {% if is_rtl %}بوابة الإنتاج والتحكم{% else %}Production & Control Portal{% endif %}
+            </h2>
+            <p class="mt-2 text-xs text-white/50">
+                {% if is_rtl %}الرجاء إدخال رمز المرور السري للدخول إلى النظام{% else %}Please enter the secure passcode to access the workspace{% endif %}
+            </p>
+        </div>
+
+        {% if error %}
+        <div class="p-3.5 rounded-xl text-xs bg-red-500/10 border border-red-500/20 text-red-400 flex items-center gap-2">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+            <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <form class="mt-8 space-y-6" method="POST" action="{% url 'admin_dashboard' %}">
+            {% csrf_token %}
+            <div class="rounded-md shadow-sm -space-y-px">
+                <div>
+                    <label for="passcode" class="sr-only">{% if is_rtl %}رمز المرور{% else %}Passcode{% endif %}</label>
+                    <input id="passcode" name="passcode" type="password" required 
+                           class="appearance-none rounded-xl relative block w-full px-4 py-3.5 bg-brand-dark/50 border border-brand-border placeholder-white/30 text-white focus:outline-none focus:ring-2 focus:ring-brand-purple focus:border-brand-purple focus:z-10 text-center text-lg tracking-[0.5em] font-bold transition-all duration-300" 
+                           placeholder="••••">
+                </div>
+            </div>
+
+            <div>
+                <button type="submit" 
+                        class="group relative w-full flex justify-center py-3.5 px-4 border border-transparent text-xs font-bold rounded-xl text-white bg-gradient-to-r from-brand-purple to-brand-amber shadow-lg shadow-brand-purple/20 hover:shadow-brand-purple/35 transition-all duration-300 hover:scale-[1.01] cursor-pointer">
+                    <span class="absolute left-0 inset-y-0 flex items-center pl-3">
+                        <!-- Key icon -->
+                        <svg class="w-4 h-4 text-white/50 group-hover:text-white transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                        </svg>
+                    </span>
+                    {% if is_rtl %}دخول لوحة التحكم{% else %}Enter Dashboard{% endif %}
+                </button>
+            </div>
+        </form>
+
+        <div class="mt-6 text-center text-[10px] text-white/30">
+            {% if is_rtl %}المصرح لهم فقط. رمز تجريبي: <code class="text-brand-amber/80 font-mono">1234</code> أو <code class="text-brand-amber/80 font-mono">absher2026</code>{% else %}Authorized personnel only. Demo passcode: <code class="text-brand-amber/80 font-mono">1234</code> or <code class="text-brand-amber/80 font-mono">absher2026</code>{% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
