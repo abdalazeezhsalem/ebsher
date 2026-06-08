@@ -24,7 +24,7 @@ def home(request):
             'name_ar': 'كوب سيراميك',
             'image': 'core/products/mug.png',
             'min_price': '39.99',
-            'description': 'كوب سيراميك فاخر للقهوة والشاي بلمسة نهائية لامعة وطباعة حرارية.'
+            'description': 'كوب سيراميك فاخر للقهوة والشاي بلمسة  لامعة وطباعة حرارية.'
         },
         'MEDAL': {
             'name': 'Medal',
