@@ -44,19 +44,19 @@
                         <div class="grid sm:grid-cols-2 gap-4">
                             <div>
                                 <label for="city" class="block text-xs text-white/50 mb-1.5">المدينة (City) <span class="text-red-400">*</span></label>
-                                <input type="text" id="city" required placeholder="الرياض" class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-brand-border text-white text-xs focus:outline-none focus:ring-1 focus:ring-brand-purple">
+                                <input type="text" id="city" required placeholder="عمان" class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-brand-border text-white text-xs focus:outline-none focus:ring-1 focus:ring-brand-purple">
                             </div>
                             <div>
                                 <label for="district" class="block text-xs text-white/50 mb-1.5">الحي (District) <span class="text-red-400">*</span></label>
-                                <input type="text" id="district" required placeholder="العليا" class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-brand-border text-white text-xs focus:outline-none focus:ring-1 focus:ring-brand-purple">
+                                <input type="text" id="district" required placeholder="دابوق" class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-brand-border text-white text-xs focus:outline-none focus:ring-1 focus:ring-brand-purple">
                             </div>
                             <div>
                                 <label for="street" class="block text-xs text-white/50 mb-1.5">الشارع (Street) <span class="text-red-400">*</span></label>
                                 <input type="text" id="street" required placeholder="شارع التخصصي" class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-brand-border text-white text-xs focus:outline-none focus:ring-1 focus:ring-brand-purple">
                             </div>
                             <div>
-                                <label for="postal_code" class="block text-xs text-white/50 mb-1.5">الرمز البريدي (Postal Code) <span class="text-red-400">*</span></label>
-                                <input type="text" id="postal_code" required placeholder="12345" class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-brand-border text-white text-xs focus:outline-none focus:ring-1 focus:ring-brand-purple font-mono" dir="ltr">
+                                <label for="postal_code" class="block text-xs text-white/50 mb-1.5">اقرب معلم مشهور (Postal Code) <span class="text-red-400">*</span></label>
+                                <input type="text" id="postal_code" required placeholder="مسجد / مدرسة / سوبرماركت" class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-brand-border text-white text-xs focus:outline-none focus:ring-1 focus:ring-brand-purple font-mono" dir="ltr">
                             </div>
                         </div>
                     </div>
@@ -91,11 +91,11 @@
                     <div class="border-t border-white/10 pt-4 space-y-2 text-xs text-white/60">
                         <div class="flex items-center justify-between">
                             <span>المنتجات</span>
-                            <span id="checkout-subtotal" class="font-mono text-white">0.00 ر.س</span>
+                            <span id="checkout-subtotal" class="font-mono text-white">0.00 د</span>
                         </div>
                         <div class="flex items-center justify-between">
                             <span>رسوم التصميم</span>
-                            <span id="checkout-design-fees" class="font-mono text-brand-amber">+0.00 ر.س</span>
+                            <span id="checkout-design-fees" class="font-mono text-brand-amber">+0.00 د</span>
                         </div>
                         <div class="flex items-center justify-between">
                             <span>الشحن</span>
@@ -103,7 +103,7 @@
                         </div>
                         <div class="border-t border-white/10 my-3 pt-3 flex items-center justify-between text-sm">
                             <span class="font-bold text-white">الإجمالي</span>
-                            <span id="checkout-total" class="text-brand-amber font-black text-lg font-mono">0.00 ر.س</span>
+                            <span id="checkout-total" class="text-brand-amber font-black text-lg font-mono">0.00 د</span>
                         </div>
                     </div>
                 </div>
@@ -159,9 +159,9 @@
         });
 
         const total = subtotal + designFees;
-        document.getElementById('checkout-subtotal').textContent = subtotal.toFixed(2) + ' ر.س';
-        document.getElementById('checkout-design-fees').textContent = `+${designFees.toFixed(2)} ر.س`;
-        document.getElementById('checkout-total').textContent = total.toFixed(2) + ' ر.س';
+        document.getElementById('checkout-subtotal').textContent = subtotal.toFixed(2) + ' د';
+        document.getElementById('checkout-design-fees').textContent = `+${designFees.toFixed(2)} د`;
+        document.getElementById('checkout-total').textContent = total.toFixed(2) + ' د';
     }
 
     async function handleFormSubmit(event) {
@@ -191,7 +191,7 @@
         const postalCode = document.getElementById('postal_code').value.trim();
         const notes = document.getElementById('notes').value.trim();
 
-        const shippingAddress = `${street}، حي ${district}، ${city}، الرمز البريدي: ${postalCode}`;
+        const shippingAddress = `${street}، حي ${district}، ${city}، اقرب معلم مشهور ${postalCode}`;
 
         // Format items payload matching core Order models
         const itemsPayload = cart.map(item => ({

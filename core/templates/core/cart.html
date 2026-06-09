@@ -33,11 +33,11 @@
                         </div>
                         <div class="flex items-center justify-between">
                             <span>السعر المجموع (Subtotal)</span>
-                            <strong id="summary-subtotal" class="text-white font-mono">0.00 ر.س</strong>
+                            <strong id="summary-subtotal" class="text-white font-mono">0.00 د</strong>
                         </div>
                         <div class="flex items-center justify-between">
                             <span>رسوم التصميم (Design Fees)</span>
-                            <strong id="summary-design-fees" class="text-brand-amber font-mono">+0.00 ر.س</strong>
+                            <strong id="summary-design-fees" class="text-brand-amber font-mono">+0.00 د</strong>
                         </div>
                         <div class="flex items-center justify-between">
                             <span>الشحن (Shipping)</span>
@@ -46,7 +46,7 @@
                         
                         <div class="border-t border-white/10 my-3 pt-3 flex items-center justify-between text-sm">
                             <span class="font-bold text-white">الإجمالي النهائي (Total)</span>
-                            <strong id="summary-total" class="text-brand-amber font-black text-lg font-mono">0.00 ر.س</strong>
+                            <strong id="summary-total" class="text-brand-amber font-black text-lg font-mono">0.00 د</strong>
                         </div>
                     </div>
 
@@ -121,8 +121,8 @@
 
             <!-- Price -->
             <div class="text-left font-mono">
-                <p class="item-line-total text-sm font-black text-brand-amber">0.00 ر.س</p>
-                <p class="item-unit-price text-[9px] text-white/30">0.00 ر.س / قطعة</p>
+                <p class="item-line-total text-sm font-black text-brand-amber">0.00 د</p>
+                <p class="item-unit-price text-[9px] text-white/30">0.00 د / قطعة</p>
             </div>
         </div>
     </div>
@@ -146,9 +146,9 @@
             container.appendChild(emptyTemplate.content.cloneNode(true));
             
             document.getElementById('summary-items-count').textContent = '0';
-            document.getElementById('summary-subtotal').textContent = '0.00 ر.س';
-            document.getElementById('summary-design-fees').textContent = '+0.00 ر.س';
-            document.getElementById('summary-total').textContent = '0.00 ر.س';
+            document.getElementById('summary-subtotal').textContent = '0.00 د';
+            document.getElementById('summary-design-fees').textContent = '+0.00 د';
+            document.getElementById('summary-total').textContent = '0.00 د';
             document.getElementById('checkout-btn').disabled = true;
             return;
         }
@@ -184,8 +184,8 @@
             clone.querySelector('.item-qty').textContent = item.quantity;
             
             const lineTotal = item.unitPrice * item.quantity;
-            clone.querySelector('.item-line-total').textContent = lineTotal.toFixed(2) + ' ر.س';
-            clone.querySelector('.item-unit-price').textContent = item.unitPrice.toFixed(2) + ' ر.س / قطعة';
+            clone.querySelector('.item-line-total').textContent = lineTotal.toFixed(2) + ' د';
+            clone.querySelector('.item-unit-price').textContent = item.unitPrice.toFixed(2) + 'د / قطعة';
 
             // Wire up quantity modification buttons
             clone.querySelector('.qty-minus-btn').onclick = () => updateQty(index, -1);
@@ -206,9 +206,9 @@
         const total = subtotal + designFees;
 
         document.getElementById('summary-items-count').textContent = totalQty;
-        document.getElementById('summary-subtotal').textContent = subtotal.toFixed(2) + ' ر.س';
-        document.getElementById('summary-design-fees').textContent = `+${designFees.toFixed(2)} ر.س`;
-        document.getElementById('summary-total').textContent = total.toFixed(2) + ' ر.س';
+        document.getElementById('summary-subtotal').textContent = subtotal.toFixed(2) + ' د';
+        document.getElementById('summary-design-fees').textContent = `+${designFees.toFixed(2)} د`;
+        document.getElementById('summary-total').textContent = total.toFixed(2) + ' د';
         
         const checkoutBtn = document.getElementById('checkout-btn');
         checkoutBtn.disabled = false;
